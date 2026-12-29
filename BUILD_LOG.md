@@ -10,5 +10,7 @@
 - Changed the sections to School, Work, Projects, Training and Life.
 - Tried the buttons in a test browser with made-up data and stand-ins for Claude's sorting and Gmail. Checked the layout at laptop, tablet and phone widths.
 - Tested from the project that Claude can write, read and update the panel's saved data.
-- Not tested yet: real sorting, a real email, adding a real calendar event, and real devices.
+- First test by the owner: adding a calendar event, sorting and the summary email work.
+- The summary email now fills in a usual address, saved in Settings. Another address can be typed for one send.
+- Sort, End day and Notebook change colour while they are open.
 - Next: real schedule data, design screenshots, then a test on phone and tablet.

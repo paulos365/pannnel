@@ -74,7 +74,7 @@ function drawControls() {
   p.textContent = w.allHol ? 'Marked as holiday, so the limit does not apply.' : !w.limit ? 'No weekly limit is set.' : w.level === 'over' ? 'Over the limit by ' + L.hrs(w.term - w.limit) + '. Change your shifts before you work them.' : L.hrs(w.limit - w.term) + ' left' + (w.level === 'near' ? '. You are close to the limit.' : '');
   for (const s in SECS) { const b = $('s-' + s), t = openTasks(s).length, u = upcoming(s, 7).find(x => !x.b.allDay); b.setAttribute('aria-expanded', open.has(s)); b.querySelector('b').textContent = nm(s); b.querySelector('small').textContent = `${t} ${t === 1 ? 'task' : 'tasks'}` + (u ? `, next ${u.on === TODAY ? u.b.start : fmt(u.on, { weekday: 'short' })}` : ''); }
   $('sync').hidden = !mcp || !live; $('syT').textContent = cal.err || (cal.busy && !cal.at ? 'Reading Google Calendar…' : cal.at ? 'Google Calendar read at ' + clock(cal.at) : ''); $('syT').className = cal.err ? 'late' : ''; $('syB').textContent = cal.err ? 'Try again' : 'Refresh'; $('syB').disabled = !!cal.busy;
-  const q = unsorted().length; $('bSort').querySelector('em').textContent = q ? `Sort (${q})` : 'Sort'; $('bBook').setAttribute('aria-pressed', book);
+  const q = unsorted().length; $('bSort').querySelector('em').textContent = q ? `Sort (${q})` : 'Sort'; lit();
 }
 function sectionCard(s) {
   const up = upcoming(s, 7), done = Object.entries(D.tasks).filter(([, t]) => t.done && t.doneOn === TODAY && known(t.sec) === s), byDay = {};
@@ -135,7 +135,9 @@ const saveLog = () => dl.save({ filename: 'time-log.csv', data: ['date,minutes,n
 const toggle = s => { open.has(s) ? open.delete(s) : open.add(s); draw(); };
 
 /* ---- dialogs ---- */
-const show = id => { if (!$(id).open) $(id).showModal(); };
+const show = id => { if (!$(id).open) $(id).showModal(); lit(); };
+// The Sort, End day and Notebook buttons change colour while what they open is showing.
+const lit = () => { for (const [b, on] of [['bSort', $('sD').open], ['bNote', $('nD').open], ['bBook', book]]) $(b).setAttribute('aria-pressed', on); };
 const TWICE = (b, label, f) => { b.textContent = label; b.onclick = () => { b.textContent = 'Tap again to delete'; b.onclick = f; }; };
 const TWICE_=0;
 const editTask = guard((id, sec, due) => { const t = D.tasks[id]; ed = { id: t ? id : null }; $('tH').textContent = t ? 'Edit task' : 'New task'; $('tT').value = t?.title || ''; $('tS').value = known(t?.sec || sec); $('tU').value = t?.due || due || ''; $('tX').hidden = !t; show('tD'); });
@@ -183,7 +185,8 @@ Notes: ${JSON.stringify(rows.map(r => ({ id: r.id, text: r.text })))}`, { modelT
     $('sM').textContent = 'Check Claude’s suggestions, change what is wrong, then file them.';
   } catch (e) { if (ask !== me) return; $('sM').textContent = 'Claude could not sort right now (' + (e?.code || 'error') + '). Choose where each one goes, or try again later.'; }
   drawSort(); });
-$('sD').onclose = () => { ask?.abort(); ask = null; };
+$('sD').onclose = () => { ask?.abort(); ask = null; lit(); };
+$('nD').onclose = lit;
 $('bSort').onclick = () => openSort(unsorted());
 $('sF').onsubmit = e => { e.preventDefault(); for (const r of rows) { const i = D.ideas[r.id]; if (!i) continue; const title = r.title || i.text.slice(0, 200);
     if (r.kind === 'task') put('tasks', 't-' + r.id, { title, sec: r.sec, due: r.due || null, done: false, at: Date.now(), ...(i.sample && { sample: true }) });
@@ -198,15 +201,15 @@ async function closeDay() { const n = dayNote(), day = TODAY; const r = await Pr
 $('nF').onsubmit = async e => { e.preventDefault(); const ok = await closeDay(); if (ok) { $('nD').close(); toast('Day saved. Unfinished tasks are now due tomorrow.'); } else $('nM').textContent = 'Not everything was saved. Try again.'; };
 $('nS').onclick = async () => { const f = $('nE'), to = f.value.trim(), out = $('nM'), b = $('nS'); if (!to || !f.checkValidity()) { out.textContent = 'Type your email address first.'; f.focus(); return; } if (!mcp) { out.textContent = 'Email is not available in this view. Open the panel signed in to Claude, with Gmail connected.'; return; }
   b.disabled = true; out.textContent = 'Sending…'; const n = dayNote(), li = l => l.length ? l.map(x => '- ' + x).join('\n') : '- Nothing', plan = L.segs(ALL, n.tm).map(x => `${span(x)}  ${x.b.title}`), w = L.week(ALL, S, L.mon(TODAY));
-  try { if (to !== S.email) saveS({ email: to });
+  try { if (!S.email) saveS({ email: to });
     await mcp.callTool('Gmail', 'send_message', { to: [to], subject: 'Your day, ' + fmt(TODAY, { weekday: 'long', ...DM }), body: `Done today\n${li(n.done)}\n\nMoves to tomorrow\n${li(n.carried)}\n\nTomorrow\n${li(plan)}\n\nPaid work this week: ${L.hrs(w.allHol ? w.hol : w.term)}${w.allHol ? ' (holiday week)' : w.limit ? ' of ' + L.hrs(w.limit) : ''}${n.text ? '\n\nNote\n' + n.text : ''}` });
     out.textContent = 'Sent to ' + to + '.';
   } catch (e) { out.textContent = 'The email may not have been sent (' + (e?.code || 'error') + '). Check your Sent folder in Gmail before you try again.'; } b.disabled = false; };
 
 /* Settings */
-function oFill() { $('oN').replaceChildren(...Object.keys(SECS).map(k => h('div', {}, h('label', { htmlFor: 'n-' + k }, SECS[k]), h('input', { id: 'n-' + k, value: nm(k), maxLength: 30 }))), h('div', {}, h('label', { htmlFor: 'n-log' }, 'Time log in Work'), h('input', { id: 'n-log', value: S.logName || '', maxLength: 30, placeholder: 'Time log' }))); $('oH2').value = S.limit || ''; $('oM').textContent = ''; hFill(); $('oG').replaceChildren(...(cal.list.length ? [h('h3.ft', {}, 'Google calendars'), h('p.s', {}, 'Choose where each calendar shows. Events in Work count in the paid work bar.'), h('div.g2', {}, cal.list.map(c => h('div', {}, h('label', { htmlFor: 'c-' + c.id, style: 'overflow-wrap:anywhere' }, c.summary || c.id), h('select', { id: 'c-' + c.id, onchange: guard(e => { saveS({ cals: { ...S.cals, [c.id]: e.target.value } }); }) }, [['off', 'Do not show'], ['cal', 'Calendar'], ...Object.keys(SECS).map(k => [k, nm(k)])].map(([k, t]) => h('option', { value: k, selected: k === calSec(c) }, t))))))] : [])); }
+function oFill() { $('oN').replaceChildren(...Object.keys(SECS).map(k => h('div', {}, h('label', { htmlFor: 'n-' + k }, SECS[k]), h('input', { id: 'n-' + k, value: nm(k), maxLength: 30 }))), h('div', {}, h('label', { htmlFor: 'n-log' }, 'Time log in Work'), h('input', { id: 'n-log', value: S.logName || '', maxLength: 30, placeholder: 'Time log' }))); $('oE').value = S.email || ''; $('oH2').value = S.limit || ''; $('oM').textContent = ''; hFill(); $('oG').replaceChildren(...(cal.list.length ? [h('h3.ft', {}, 'Google calendars'), h('p.s', {}, 'Choose where each calendar shows. Events in Work count in the paid work bar.'), h('div.g2', {}, cal.list.map(c => h('div', {}, h('label', { htmlFor: 'c-' + c.id, style: 'overflow-wrap:anywhere' }, c.summary || c.id), h('select', { id: 'c-' + c.id, onchange: guard(e => { saveS({ cals: { ...S.cals, [c.id]: e.target.value } }); }) }, [['off', 'Do not show'], ['cal', 'Calendar'], ...Object.keys(SECS).map(k => [k, nm(k)])].map(([k, t]) => h('option', { value: k, selected: k === calSec(c) }, t))))))] : [])); }
 function hFill() { $('oL').replaceChildren(...(S.hol || []).map((x, i) => h('div.r.bt', {}, h('span', {}, fmt(x.a, { ...DM, year: 'numeric' }) + ' to ' + fmt(x.b, { ...DM, year: 'numeric' })), h('button', { type: 'button', onclick: () => { saveS({ hol: S.hol.filter((_, j) => j !== i) }); hFill(); } }, 'Remove')))); }
-$('oS').onclick = guard(async () => { const l = parseFloat($('oH2').value); const ok = await saveS({ names: Object.fromEntries(Object.keys(SECS).map(k => [k, $('n-' + k).value.trim() || SECS[k]])), logName: $('n-log').value.trim() || null, limit: l > 0 ? l : null }); $('oM').textContent = ok ? 'Saved.' : 'That did not save. Try again.'; });
+$('oS').onclick = guard(async () => { if (!$('oE').checkValidity()) { $('oM').textContent = 'Check the email address.'; $('oE').focus(); return; } const l = parseFloat($('oH2').value); const ok = await saveS({ names: Object.fromEntries(Object.keys(SECS).map(k => [k, $('n-' + k).value.trim() || SECS[k]])), email: $('oE').value.trim() || null, logName: $('n-log').value.trim() || null, limit: l > 0 ? l : null }); $('oM').textContent = ok ? 'Saved.' : 'That did not save. Try again.'; });
 $('oAdd').onclick = guard(() => { const a = $('oA').value, b = $('oB').value; if (!a || !b || b < a) { $('oM').textContent = 'Choose a first and a last day.'; return; } saveS({ hol: [...(S.hol || []), { a, b }] }); $('oA').value = $('oB').value = ''; hFill(); });
 $('oC').onclick = () => { const l = Object.values(ALL).filter(b => L.paid(b) && !b.allDay); if (!l.length || !dl) { $('oM').textContent = dl ? 'No paid work in the schedule yet.' : 'Downloads are not available in this view.'; return; }
   const last = l.map(b => b.until || b.date).sort().pop(), out = ['date,start,end,section,title,holiday']; for (let d = l.map(b => b.date).sort()[0]; d <= last; d = L.add(d, 1)) for (const x of L.segs(ALL, d)) if (!x.late && !x.b.allDay && L.paid(x.b)) out.push([d, x.b.start, x.b.end, nm(known(x.b.sec)), '"' + x.b.title.replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"', L.isHol(S, d) ? 'yes' : 'no'].join(','));
