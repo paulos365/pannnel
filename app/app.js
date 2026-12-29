@@ -1,13 +1,14 @@
 {
 const L = Logic, $ = i => document.getElementById(i);
 const SECS = { school: 'School', work: 'Work', projects: 'Projects', training: 'Training', life: 'Life' }; // Default names. Your own names are saved in Settings, not here.
+const BGS = { leaves: 'Green leaves', hills: 'Night hills', waves: 'Blue waves', ribbons: 'Purple ribbons', plain: 'Plain dark' }; // Pictures are in the bg folder: <name>-wide.svg and <name>-tall.svg.
 const KINDS = { task: 'Task', list: 'List', idea: 'Idea', instruction: 'Instruction for Claude' };
 const ICON = {
   school: 'M3 9l9-5 9 5-9 5zM7 11.5V17c3 2.5 7 2.5 10 0v-5.5M21 9v6', work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', projects: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', training: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', life: 'M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 11.500 19 15 12 20z',
-  idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z', sort: 'M4 6h16M7 12h10M10 18h4', note: 'M5 4h14v10l-5 6H5zM14 20v-6h5', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6' };
+  idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z', sort: 'M4 6h16M7 12h10M10 18h4', note: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6' };
 /* h('div.card', {props}, children) builds an element. Text is always set as text, never as HTML. */
 const h = (t, p, ...k) => { const [n, ...c] = t.split('.'), e = document.createElement(n); if (c.length) e.className = c.join(' ');
-  for (const [a, v] of Object.entries(p || {})) if (a === 'c') e.style.setProperty('--c', `var(--${v})`); else if (a in e && a !== 'list') e[a] = v; else e.setAttribute(a, v);
+  for (const [a, v] of Object.entries(p || {})) if (a === 'c') { e.style.setProperty('--c', `var(--${v})`); for (const x of 'tabi') e.style.setProperty('--c' + x, `var(--${v}-${x})`); } else if (a in e && a !== 'list') e[a] = v; else e.setAttribute(a, v);
   e.append(...k.flat().filter(x => x != null && x !== false)); return e; };
 const icon = n => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('class', 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); s.append(p); return h('i', {}, s); };
 const fmt = (s, o) => L.dt(s).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
@@ -82,27 +83,32 @@ const unsorted = () => Object.entries(D.ideas).filter(([, i]) => !i.kind).sort((
 const upcoming = (s, n) => { const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), out = []; for (let i = 0; i < n; i++) for (const x of L.segs(ALL, L.add(TODAY, i))) if (!x.late && (!s || known(x.b.sec) === s) && (i || x.e > m || x.b.allDay)) out.push({ ...x, on: L.add(TODAY, i) }); return out; };
 const when = d => d === TODAY ? 'today' : d === L.add(TODAY, 1) ? 'tomorrow' : fmt(d, { weekday: 'short', ...DM });
 const span = x => x.b.allDay ? 'All day' : x.late ? 'until ' + x.b.end : x.b.point ? x.b.start : x.b.start + ' to ' + x.b.end;
-const block = x => h('button.blk', { c: known(x.b.sec), onclick: () => x.b.g ? openEvent(x.b) : editBlock(x.id, x.day) }, h('span', {}, span(x)), x.b.title);
+const block = x => h('button.blk' + (pulse && x.id === pulse.id && x.day === pulse.day && Date.now() - pulse.at < 5200 ? '.nx' : ''), { style: `--h:${Math.min(8, Math.max(0, x.e - x.s) / 60)};--w:${pulse ? pulse.at + 1000 - Date.now() : 0}ms`, c: known(x.b.sec), onclick: () => x.b.g ? openEvent(x.b) : editBlock(x.id, x.day) }, h('span', {}, span(x)), x.b.title);
 const task = ([id, t]) => h('div.tk', { c: known(t.sec) }, h('input', { type: 'checkbox', checked: !!t.done, ariaLabel: 'Done: ' + t.title, 'data-k': 'c' + id, onchange: guard(e => put('tasks', id, { ...t, done: e.target.checked, doneOn: e.target.checked ? TODAY : null })) }),
   h('button', { 'data-k': 't' + id, onclick: () => editTask(id) }, t.title, t.due && h('small' + (!t.done && t.due < TODAY ? '.late' : ''), {}, (!t.done && t.due < TODAY ? 'Late, was due ' : 'Due ') + when(t.due))));
 const level = { ok: 'var(--ok)', near: 'var(--near)', over: 'var(--over)' };
 
 const empName = id => (S.emps || []).find(e => e.id === id)?.name || ((S.emps || []).length ? 'Other work' : 'Work'), empCol = id => { const n = (S.emps || []).findIndex(e => e.id === id); return n < 0 ? 'ex' : 'e' + n % 4; };
+let pulse = null, seenView = ''; // the next event glows three times, once per visit
+const setText = (id, t) => { const e = $(id); if (e.textContent !== t) { e.textContent = t; e.classList.remove('roll'); void e.offsetWidth; e.classList.add('roll'); } };
+const paintBg = () => { document.documentElement.dataset.bg = BGS[S.bg] ? S.bg : 'leaves'; };
 $('hB').onclick = () => { const x = $('hX').hidden; $('hX').hidden = !x; $('hB').setAttribute('aria-expanded', x); };
 function drawControls() {
   for (const i of ['tS', 'bS']) for (const o of $(i).options) if (o.text !== nm(o.value)) o.text = nm(o.value);
-  $('date').textContent = fmt(TODAY, { weekday: 'long', day: 'numeric', month: 'long' });
-  const n = upcoming(null, 7).find(x => !x.b.allDay); $('next').textContent = n ? `Next: ${n.b.title}, ${when(n.on)} at ${n.b.start}` : 'Nothing planned in the next 7 days';
+  $('date').textContent = fmt(TODAY, { weekday: 'long' }) + '\n' + fmt(TODAY, { day: 'numeric', month: 'long' });
+  const n = upcoming(null, 7).find(x => !x.b.allDay); if (n && live && !pulse) pulse = { id: n.id, day: n.day, at: Date.now() }; $('next').textContent = n ? `Next: ${n.b.title}, ${when(n.on)} at ${n.b.start}` : 'Nothing planned in the next 7 days';
   const m = L.mon(TODAY), w = L.week(ALL, S, m), c = level[w.level];
   const t = new Date(), es = L.byEmployer(ALL, S, m, TODAY, t.getHours() * 60 + t.getMinutes()), k = w.allHol ? 'all' : 'term', total = es.reduce((a, e) => a + e[k], 0), full = w.allHol ? total : Math.max(w.limit, total);
-  $('hN').textContent = L.hrs(es.reduce((a, e) => a + e.done, 0)) + ' worked so far';
+  const did = es.reduce((a, e) => a + e.done, 0); setText('hN', String(Math.round(did / 6) / 10)); $('hL').firstChild.data = did === 60 ? 'hour' : 'hours'; $('hR').style.strokeDasharray = `${full ? Math.min(100, did / full * 100) : 0} 100`; $('hB').ariaLabel = `${L.hrs(did)} worked this week, ${L.hrs(w.term + w.hol)} planned. Show the split by employer`;
   $('hP').textContent = L.hrs(w.term + w.hol) + ' planned' + (w.level === 'over' ? ', over limit' : ''); $('hP').style.color = w.level === 'ok' ? '' : c;
   $('hWk').textContent = fmt(m, DM) + ' to ' + fmt(L.add(m, 6), DM);
   $('bar').replaceChildren(...es.filter(e => e[k]).map(e => h('i', { c: empCol(e.id), title: empName(e.id) }))); [...$('bar').children].forEach((b, n) => b.style.width = es.filter(e => e[k])[n][k] / full * 100 + '%');
   $('hE').replaceChildren(...es.map(e => h('div.emp', { c: empCol(e.id) }, h('i'), h('span', {}, empName(e.id)), h('b', {}, `${L.hrs(e.done)} of ${L.hrs(e.all)}`))));
   const p = $('hMsg'); p.style.color = w.level === 'ok' ? '' : c;
   p.textContent = (es.length ? 'Worked so far, of planned. ' : 'No paid work planned. ') + (w.allHol ? 'Marked as holiday, so the limit does not apply.' : !w.limit ? 'No weekly limit is set.' : w.level === 'over' ? 'Over the ' + L.hrs(w.limit) + ' limit by ' + L.hrs(w.term - w.limit) + '.' : L.hrs(w.limit - w.term) + ' left to plan of ' + L.hrs(w.limit) + '.') + (w.holDays && !w.allHol ? ' ' + L.hrs(w.hol) + ' on holidays is not counted in the limit.' : '');
-  for (const s in SECS) { const b = $('s-' + s), t = openTasks(s).length, u = upcoming(s, 7).find(x => !x.b.allDay); b.setAttribute('aria-expanded', open.has(s)); b.querySelector('b').textContent = nm(s); b.querySelector('small').textContent = `${t} ${t === 1 ? 'task' : 'tasks'}` + (u ? `, next ${u.on === TODAY ? u.b.start : fmt(u.on, { weekday: 'short' })}` : ''); }
+  for (const s in SECS) { const b = $('s-' + s), all = openTasks(s).length, dn = doneOn(TODAY).filter(([, x]) => known(x.sec) === s).length, sum = all + dn, u = upcoming(s, 7).find(x => !x.b.allDay);
+    b.setAttribute('aria-expanded', open.has(s)); b.querySelector('b').textContent = nm(s); b.querySelector('small').textContent = sum ? `${dn}/${sum}` : ''; b.querySelector('u i').style.width = (sum ? dn / sum * 100 : 0) + '%';
+    b.title = b.ariaLabel = `${nm(s)}: ` + (sum ? `${dn} of ${sum} ${sum === 1 ? 'task' : 'tasks'} done` : 'no tasks') + (u ? `, next ${when(u.on)} at ${u.b.start}` : ''); }
   $('sync').hidden = !mcp || !live; $('syT').textContent = cal.err || (cal.busy && !cal.at ? 'Reading Google Calendar…' : cal.at ? 'Google Calendar read at ' + clock(cal.at) : ''); $('syT').className = cal.err ? 'late' : ''; $('syB').textContent = cal.err ? 'Try again' : 'Refresh'; $('syB').disabled = !!cal.busy;
   const q = unsorted().length; $('bSort').querySelector('em').textContent = q ? `Sort (${q})` : 'Sort'; lit();
 }
@@ -113,20 +119,21 @@ function sectionCard(s) {
     h('div.two', { style: 'margin-top:14px' }, h('div', {}, h('h3', {}, 'Next 7 days'), up.length ? Object.entries(byDay).map(([d, l]) => h('div.lst', {}, h('small', {}, when(d)), l.map(block))) : h('p.none', {}, 'Nothing scheduled.')),
       h('div', {}, h('h3', {}, 'Tasks'), h('div.lst', {}, openTasks(s).map(task), done.map(task)), !openTasks(s).length && !done.length && h('p.none', {}, 'No tasks yet.'))), s === 'work' && timeLog());
 }
+const doneOn = d => Object.entries(D.tasks).filter(([, x]) => x.done && x.doneOn === d);
 const dayTasks = d => Object.entries(D.tasks).filter(([, x]) => !x.done && x.due && (d === TODAY ? x.due <= d : d > TODAY && x.due === d));
 function overview() {
   const wk = mode === 'week', td = mode === 'today', here = td ? day === TODAY : wk ? monday === L.mon(TODAY) : month === TODAY.slice(0, 7);
   const nav = n => { if (td) day = L.add(day, n); else if (wk) monday = L.add(monday, 7 * n); else { const d = L.dt(month + '-01'); d.setUTCMonth(d.getUTCMonth() + n); month = L.iso(d).slice(0, 7); } draw(); };
   const w = L.week(ALL, S, monday), go = m => { mode = m; if (m === 'today') day = TODAY; if (m === 'month') month = L.add(monday, 3).slice(0, 7); draw(); };
-  const head = h('div.r.bt', {}, h('div', {}, h('h2', {}, td ? (day === TODAY ? 'Today, ' : '') + fmt(day, { weekday: 'long', ...DM }) : wk ? fmt(monday, DM) + ' to ' + fmt(L.add(monday, 6), DM) : fmt(month + '-01', { month: 'long', year: 'numeric' })), wk && h('small', { style: w.level === 'over' ? 'color:var(--over)' : '' }, w.allHol ? 'Holiday week' : L.hrs(w.term) + ' paid work' + (w.level === 'over' ? ', over the limit' : ''))),
+  const head = h('div.head.r.bt', {}, h('div', {}, h('h2', {}, td ? (day === TODAY ? 'Today, ' : '') + fmt(day, { weekday: 'long', ...DM }) : wk ? fmt(monday, DM) + ' to ' + fmt(L.add(monday, 6), DM) : fmt(month + '-01', { month: 'long', year: 'numeric' })), wk && h('small', { style: w.level === 'over' ? 'color:var(--over)' : '' }, w.allHol ? 'Holiday week' : L.hrs(w.term) + ' paid work' + (w.level === 'over' ? ', over the limit' : ''))),
     h('div.r', {}, h('div.seg', {}, [['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([m, t]) => h('button', { 'data-k': m, 'aria-pressed': mode === m, onclick: () => go(m) }, t))),
       h('button', { 'data-k': 'prev', ariaLabel: 'Previous ' + (td ? 'day' : mode), onclick: () => nav(-1) }, '‹'), h('button', { 'data-k': 'next', ariaLabel: 'Next ' + (td ? 'day' : mode), onclick: () => nav(1) }, '›'), !here && h('button', { 'data-k': 'now', onclick: () => { day = TODAY; monday = L.mon(TODAY); month = TODAY.slice(0, 7); draw(); } }, td ? 'Back to today' : wk ? 'This week' : 'This month')));
   let body;
-  if (td) { const l = L.segs(ALL, day), t = dayTasks(day), done = Object.entries(D.tasks).filter(([, x]) => x.done && x.doneOn === day);
+  if (td) { const l = L.segs(ALL, day), t = dayTasks(day), done = doneOn(day);
     body = h('div.two', { style: 'margin-top:14px' }, h('div', {}, h('div.r.bt', {}, h('h3', {}, 'Schedule'), h('button', { onclick: () => editBlock(null, day) }, 'Add')), h('div.lst', {}, l.map(block)), !l.length && h('p.none', {}, 'Nothing scheduled.')),
       h('div', {}, h('div.r.bt', {}, h('h3', {}, 'Tasks'), h('button', { onclick: () => editTask(null, 'school', day) }, 'Add')), h('div.lst', {}, t.map(task), done.map(task)), !t.length && !done.length && h('p.none', {}, 'No tasks due.'))); }
-  else if (wk) body = h('div', { id: 'week' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = L.add(monday, i), l = L.segs(ALL, d), t = dayTasks(d);
-    return h('div.day' + (d === TODAY ? '.today' : ''), {}, h('button.dh', { ariaLabel: 'Add to ' + fmt(d, { weekday: 'long', ...DM }), onclick: () => editBlock(null, d) }, h('b', {}, fmt(d, { weekday: 'short' })), h('small', {}, fmt(d, DM) + (L.isHol(S, d) ? ', holiday' : ''))),
+  else if (wk) body = h('div', { id: 'week' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = L.add(monday, i), l = L.segs(ALL, d), t = d === TODAY ? [] : dayTasks(d); // today's tasks are in the To do today row
+    return h('div.day' + (d === TODAY ? '.today' : ''), {}, h('button.dh', { ariaLabel: 'Add to ' + fmt(d, { weekday: 'long', ...DM }), onclick: () => editBlock(null, d) }, h('b', {}, fmt(d, { weekday: 'short' })), h('span', {}, String(+d.slice(8))), L.isHol(S, d) && h('small', {}, 'Holiday')),
       h('div.its', {}, l.map(block), t.map(task), !l.length && !t.length && h('p.none', {}, 'Free'))); }));
   else { const cells = []; for (let d = L.mon(month + '-01'); d.slice(0, 7) <= month || cells.length % 7; d = L.add(d, 1)) { const cd = d, ss = new Set(L.segs(ALL, d).map(x => known(x.b.sec)));
       cells.push(h('button' + (d.slice(0, 7) !== month ? '.out' : '') + (d === TODAY ? '.today' : ''), { ariaLabel: fmt(d, { day: 'numeric', month: 'long' }) + ': ' + ([...ss].map(nm).join(', ') || 'free'), onclick: () => { monday = L.mon(cd); mode = 'week'; draw(); } }, String(+d.slice(8)), h('span.dots', {}, [...ss].map(s => h('i', { c: s }))))); }
@@ -146,10 +153,13 @@ function notebook() {
 function draw() {
   merge();
   const k = document.activeElement?.dataset?.k;
+  if (ready) paintBg();
   drawControls();
-  $('view').replaceChildren(h('div', { style: 'display:grid;gap:16px' }, book && notebook(), open.size ? Object.keys(SECS).filter(s => open.has(s)).map(sectionCard) : !book && overview()));
+  const plan = !book && !open.size && mode !== 'today', todo = plan ? [...dayTasks(TODAY), ...doneOn(TODAY)] : []; $('todo').hidden = !todo.length; $('dL').replaceChildren(...todo.map(task));
+  const view = [ready, book, [...open], mode, monday, month, day].join(), moved = view !== seenView; seenView = view; // cards slide in only when the view changes
+  $('view').replaceChildren(h('div.stack' + (moved ? '.in' : ''), {}, book && notebook(), open.size ? Object.keys(SECS).filter(s => open.has(s)).map(sectionCard) : !book && overview()));
   need();
-  if (k) $('view').querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true });
+  if (k) $('app').querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true });
   const fake = Object.values(D).some(c => Object.values(c).some(x => x.sample));
   $('mB').hidden = !fake; if (ready && live) say(fake ? 'You are looking at made-up sample data.' : ''); $('msg').hidden = ready && live && !fake && !$('mT').textContent;
 }
@@ -170,7 +180,6 @@ const show = id => { if (!$(id).open) $(id).showModal(); lit(); };
 // The Sort, End day and Notebook buttons change colour while what they open is showing.
 const lit = () => { for (const [b, on] of [['bSort', $('sD').open && !toNote], ['bNote', $('nD').open || toNote], ['bBook', book]]) $(b).setAttribute('aria-pressed', on); };
 const TWICE = (b, label, f) => { b.textContent = label; b.onclick = () => { b.textContent = 'Tap again to delete'; b.onclick = f; }; };
-const TWICE_=0;
 const editTask = guard((id, sec, due) => { const t = D.tasks[id]; ed = { id: t ? id : null }; $('tH').textContent = t ? 'Edit task' : 'New task'; $('tT').value = t?.title || ''; $('tS').value = known(t?.sec || sec); $('tU').value = t?.due || due || ''; $('tX').hidden = !t; show('tD'); });
 $('tF').onsubmit = e => { e.preventDefault(); const o = { ...(D.tasks[ed.id] || { done: false, at: Date.now() }) }; delete o.sample; const title = $('tT').value.trim(); if (!title) return; put('tasks', ed.id || nid('t'), { ...o, title, sec: $('tS').value, due: $('tU').value || null }); $('tD').close(); };
 $('tX').onclick = () => { remove('tasks', ed.id, 'Task'); $('tD').close(); };
@@ -250,7 +259,9 @@ $('nS').onclick = async () => { const f = $('nE'), to = f.value.trim(), out = $(
   } catch (e) { out.textContent = 'The email may not have been sent (' + (e?.code || 'error') + '). Check your Sent folder in Gmail before you try again.'; } b.disabled = false; };
 
 /* Settings */
-function oFill() { $('oN').replaceChildren(...Object.keys(SECS).map(k => h('div', {}, h('label', { htmlFor: 'n-' + k }, SECS[k]), h('input', { id: 'n-' + k, value: nm(k), maxLength: 30 }))), h('div', {}, h('label', { htmlFor: 'n-log' }, 'Time log in Work'), h('input', { id: 'n-log', value: S.logName || '', maxLength: 30, placeholder: 'Time log' }))); $('oE').value = S.email || ''; $('oB2').value = S.sheet ? sheetUrl() : ''; $('oH2').value = S.limit || ''; $('oM').textContent = ''; hFill(); wFill(); }
+function oFill() { $('oN').replaceChildren(...Object.keys(SECS).map(k => h('div', {}, h('label', { htmlFor: 'n-' + k }, SECS[k]), h('input', { id: 'n-' + k, value: nm(k), maxLength: 30 }))), h('div', {}, h('label', { htmlFor: 'n-log' }, 'Time log in Work'), h('input', { id: 'n-log', value: S.logName || '', maxLength: 30, placeholder: 'Time log' }))); $('oE').value = S.email || ''; $('oB2').value = S.sheet ? sheetUrl() : ''; $('oH2').value = S.limit || ''; $('oM').textContent = ''; hFill(); wFill(); bgFill(); }
+// A background is saved as soon as you tap it.
+function bgFill() { $('oBg').replaceChildren(...Object.entries(BGS).map(([k, t]) => h('button', { type: 'button', id: 'bg-' + k, 'aria-pressed': document.documentElement.dataset.bg === k, onclick: guard(() => { saveS({ bg: k }); bgFill(); $('bg-' + k).focus(); }) }, h('i', { style: `background-image:url(bg/${k}-wide.svg)` }), t))); }
 function wFill() { $('oWn').value = '';
   $('oW').replaceChildren(...(S.emps || []).map(e => h('div.rowx', {}, h('input', { value: e.name, maxLength: 40, ariaLabel: 'Employer name', onchange: guard(x => { const name = x.target.value.trim(); if (name) saveS({ emps: S.emps.map(o => o.id === e.id ? { ...o, name } : o) }); wFill(); }) }), h('button.bad', { type: 'button', onclick: ev => { const b = ev.target; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Tap again'; return; } saveS({ emps: S.emps.filter(o => o.id !== e.id) }); wFill(); } }, 'Remove'))));
   $('oG').replaceChildren(...(cal.list.length ? [h('h3.ft', {}, 'Google calendars'), h('p.s', {}, 'Choose where each calendar shows. Events in Work count in the paid work bar.'), h('div.g2', {}, cal.list.map(c => h('div', {}, h('label', { htmlFor: 'c-' + c.id, style: 'overflow-wrap:anywhere' }, c.summary || c.id), h('select', { id: 'c-' + c.id, onchange: guard(e => { saveS({ cals: { ...S.cals, [c.id]: e.target.value } }); wFill(); }) }, [['off', 'Do not show'], ['cal', 'Calendar'], ...Object.keys(SECS).map(k => [k, nm(k)])].map(([k, t]) => h('option', { value: k, selected: k === calSec(c) }, t))), calSec(c) === 'work' && S.emps?.length > 0 && h('label', {}, 'Employer', h('select', { 'data-c': c.id, onchange: guard(e => saveS({ calEmp: { ...S.calEmp, [c.id]: e.target.value } })) }, empOpts(S.calEmp?.[c.id] || ''))))))] : [])); }
@@ -266,7 +277,7 @@ $('mB').onclick = guard(async () => { const b = $('mB'); if (!b.dataset.s) { b.d
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 /* ---- start ---- */
-for (const [s, n] of Object.entries(SECS)) { $('ctl').insertBefore(h('button.sec.w2', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'))), $('bIdea')); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
+for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
 $('bBook').onclick = () => { book = !book; draw(); };
 draw();
@@ -278,6 +289,7 @@ let back = null; const restore = s => { if (!s?.v) return; back = s; (s.open || 
 const reopen = () => { const s = back; back = null; if (!s) return; FIELDS.forEach((i, n) => $(i).value = s.v[n]); ed = s.ed || {}; if (s.d === 'tD') { $('tH').textContent = ed.id ? 'Edit task' : 'New task'; $('tX').hidden = !ed.id; } if (s.d === 'bD') { $('bH').textContent = ed.id ? 'Edit schedule item' : 'Add to schedule'; empPick('b', s.v[FIELDS.indexOf('bW')] || ''); bButtons(); } if (s.d === 'nD') nFill(); if (s.d === 'gD') { $('gT').textContent = ed.id ? 'Edit time' : 'Add time'; gButton(); } if (s.d) show(s.d); };
 if (hot?.ready) hot.ready(restore); else restore(hot?.data);
 
+setTimeout(() => { if (!document.documentElement.dataset.bg) paintBg(); }, 2500); // still show a picture when the saved choice is slow to arrive
 (async () => {
   const c = window.claude, off = () => { ready = true; draw(); say('Preview only. Changes here are not saved. Open the panel signed in to Claude.'); };
   if (!c?.use) return off();

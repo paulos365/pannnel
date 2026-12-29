@@ -39,6 +39,13 @@ Working in the test browser: the work-hours button, employers, section settings,
 
 - Added a nightly backup for End day. The panel notes when a day was closed and when its email was sent, so nothing is done twice.
 
+### Green glass look
+
+- Applied the chosen design: dark frosted panel, glowing section icons, a lighter font, and a ring for the hours worked.
+- Added a background choice in Settings, with five pictures.
+- Each section now shows how many of its tasks are done. Today's tasks moved out of the week view into their own row.
+- Checked in a test browser with made-up data at five widths, from a small phone to a laptop: every view and window, all five backgrounds, saving, sorting, filing and the summary email.
+
 ### Next
 
-- Choose the final look, then test on a phone and a tablet.
+- The owner tries the new look on a laptop, a phone and a tablet.

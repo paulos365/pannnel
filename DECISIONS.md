@@ -16,8 +16,8 @@
 - **Filing is part of End day, with a quick OK.** It can become automatic later.
 - **The panel writes only what it filed.** Changing an idea in the panel updates its own row. The status and notes typed in the sheet are never overwritten.
 - **The End day buttons come first, with a nightly backup.** If they were not pressed by 23:30, a scheduled task moves unfinished tasks and emails the summary. It never files ideas, because those need an OK.
-- **Glass look for controls only.** Schedules sit on solid cards so they stay readable.
-
-## Open
-
-- The final look, once the design screenshots are in.
+- **Final look: Green glass.** One dark frosted panel over a picture, with glowing icons and dark trays that keep schedules readable. It replaces the first look, which used glass for controls only.
+- **Dark only.** Text is mostly regular weight. Bold is kept for what is selected and for small headings.
+- **The background is a setting.** Five pictures, saved as one value, so a new one can be added without changing the design.
+- **Motion is short and free.** It is all in the page's own styles, and it stays off when the device asks for less motion.
+- **Today's tasks have their own row.** The Idea, Sort, End day and Notebook buttons stay in sight at the bottom of the screen.
