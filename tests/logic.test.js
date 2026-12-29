@@ -60,3 +60,6 @@ test('a Second Brain row keeps text as text', () => {
   const r = L.sheetRow('i1', { text: '=1+1', title: '1/2', kind: 'task', topic: 'T', at: new Date(2030, 0, 7, 23, 30).getTime() }, 'Life', { task: 'Task' });
   eq(JSON.stringify(r), JSON.stringify(['2030-01-07', "'1/2", "'Life", "'Task", "'T", "'In the panel", "'=1+1", '', "'i1"]));
 });
+test('week numbers follow the European calendar', () => {
+  for (const [d, n] of [['2026-12-29', 53], ['2027-01-03', 53], ['2027-01-04', 1], ['2024-12-30', 1], ['2025-06-18', 25], ['2023-01-01', 52]]) eq(L.weekNo(d), n);
+});

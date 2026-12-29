@@ -126,7 +126,7 @@ function overview() {
   const wk = mode === 'week', td = mode === 'today', here = td ? day === TODAY : wk ? monday === L.mon(TODAY) : month === TODAY.slice(0, 7);
   const nav = n => { if (td) day = L.add(day, n); else if (wk) monday = L.add(monday, 7 * n); else { const d = L.dt(month + '-01'); d.setUTCMonth(d.getUTCMonth() + n); month = L.iso(d).slice(0, 7); } draw(); };
   const go = m => { mode = m; if (m === 'today') day = TODAY; if (m === 'month') month = L.add(monday, 3).slice(0, 7); draw(); };
-  const head = h('div.head.r.bt', {}, h('div', {}, h('h2', {}, td ? (day === TODAY ? 'Today, ' : '') + fmt(day, { weekday: 'long', ...DM }) : wk ? fmt(monday, DM) + ' to ' + fmt(L.add(monday, 6), DM) : fmt(month + '-01', { month: 'long', year: 'numeric' }))),
+  const head = h('div.head.r.bt', {}, h('div', {}, h('h2', {}, td ? (day === TODAY ? 'Today, ' : '') + fmt(day, { weekday: 'long', ...DM }) : wk ? `Week ${L.weekNo(monday)}, ` + fmt(monday, DM) + ' to ' + fmt(L.add(monday, 6), DM) : fmt(month + '-01', { month: 'long', year: 'numeric' }))),
     h('div.r', {}, h('div.seg', {}, [['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([m, t]) => h('button', { 'data-k': m, 'aria-pressed': mode === m, onclick: () => go(m) }, t))),
       h('button', { 'data-k': 'prev', ariaLabel: 'Previous ' + (td ? 'day' : mode), onclick: () => nav(-1) }, '‹'), h('button', { 'data-k': 'next', ariaLabel: 'Next ' + (td ? 'day' : mode), onclick: () => nav(1) }, '›'), !here && h('button', { 'data-k': 'now', onclick: () => { day = TODAY; monday = L.mon(TODAY); month = TODAY.slice(0, 7); draw(); } }, td ? 'Back to today' : wk ? 'This week' : 'This month')));
   let body;

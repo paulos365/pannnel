@@ -47,6 +47,7 @@ Working in the test browser: the work-hours button, employers, section settings,
 - Checked in a test browser with made-up data at five widths, from a small phone to a laptop: every view and window, all five backgrounds, saving, sorting, filing and the summary email.
 
 - After the owner's first look: days of the week in columns on anything wider than a phone, a cleaner week header, and Settings moved from the Notebook to a gear at the top.
+- Added the week number to the week header. The owner approved this as the end of version 1.
 
 ### Next
 

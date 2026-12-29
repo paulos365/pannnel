@@ -26,6 +26,9 @@ const Logic = (() => {
     return out.sort((x, y) => x.s - y.s || x.e - y.e);
   }
 
+  // The calendar week number used in Europe: week 1 holds the year's first Thursday.
+  const weekNo = d => { const t = add(mon(d), 3); return 1 + Math.floor((dt(t) - dt(t.slice(0, 4) + '-01-01')) / 864e5 / 7); };
+
   // Only the Work section counts as paid work, and single items there can be left out.
   const paid = b => b.sec === 'work' && !b.unpaid;
 
@@ -92,6 +95,6 @@ const Logic = (() => {
     const m = mon(day), e = add(m, 6), sum = f => Object.values(log).filter(x => x.date && f(x.date)).reduce((t, x) => t + x.mins, 0);
     return { week: sum(d => d >= m && d <= e), month: sum(d => d.slice(0, 7) === day.slice(0, 7)) };
   }
-  return { iso, dt, add, today, mon, mins, hrs, isHol, starts, segs, paid, workMin, week, byEmployer, sheetRow, dayEnd, logged, fromEvent };
+  return { weekNo, iso, dt, add, today, mon, mins, hrs, isHol, starts, segs, paid, workMin, week, byEmployer, sheetRow, dayEnd, logged, fromEvent };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
