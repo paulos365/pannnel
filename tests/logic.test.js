@@ -48,3 +48,11 @@ test('long timetable titles are shortened, others are left alone', () => {
   const t = summary => L.fromEvent({ id: 'e', summary, start: { date: '2030-01-07' }, end: { date: '2030-01-08' } }, 'school')[0].title;
   eq(t(': Painting, Class: ABC1234-X1, Programme A, Programme B, Lecture, Seminar'), 'Painting, Seminar'); eq(t('Lunch, with Kim'), 'Lunch, with Kim');
 });
+test('hours split by employer, planned and worked so far', () => {
+  const S = { emps: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] };
+  const b = [B('work', '2030-01-07', '10:00', '14:00', { emp: 'a' }), B('work', '2030-01-07', '13:00', '16:00', { emp: 'b' }), B('work', '2030-01-08', '10:00', '12:00', { emp: 'b' }), B('work', '2030-01-09', '10:00', '11:00', { emp: 'gone' }), B('work', '2030-01-09', '12:00', '13:00', { emp: 'a', unpaid: true })];
+  const r = L.byEmployer(b, S, '2030-01-07', '2030-01-08', 11 * 60);
+  eq(JSON.stringify(r.map(x => [x.id, x.all, x.done])), JSON.stringify([['a', 240, 240], ['b', 240, 180], ['', 60, 0]]));
+  eq(r.reduce((t, x) => t + x.term, 0), L.week(b, S, '2030-01-07').term);
+  eq(L.byEmployer(b, { ...S, hol: [{ a: '2030-01-07', b: '2030-01-07' }] }, '2030-01-07', '2030-01-06', 0)[0].term, 0);
+});

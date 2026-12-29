@@ -8,7 +8,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 
 | Part | What it does |
 | --- | --- |
-| Paid work bar | Adds up this week's paid hours in the Work section against a weekly limit you set. Holidays are counted apart. |
+| Paid work button | Shows this week's worked and planned hours. It opens into a bar split by employer, against a weekly limit you set. Holidays are counted apart. |
 | School, Work, Projects, Training, Life | Tap a tile to open its schedule and tasks. Tap again to close it. |
 | Today, week and month | Everything together, shown when all sections are closed. It opens on the week. |
 | Google Calendar | Shows events from the calendars you choose. New items can be saved to Google Calendar. |

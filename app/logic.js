@@ -29,11 +29,20 @@ const Logic = (() => {
   // Only the Work section counts as paid work, and single items there can be left out.
   const paid = b => b.sec === 'work' && !b.unpaid;
 
-  // Paid minutes on a day. Overlapping work is counted once.
-  function workMin(blocks, d) {
+  // Paid minutes on a day, up to a minute of that day if one is given. Overlapping work is counted once, for the shift that began first.
+  function workMin(blocks, d, until = 1440, each) {
     let t = 0, m = 0;
-    for (const x of segs(blocks, d)) if (paid(x.b)) { m += Math.max(0, x.e - Math.max(x.s, t)); t = Math.max(t, x.e); }
+    for (const x of segs(blocks, d)) if (paid(x.b)) { const e = Math.min(x.e, until), n = Math.max(0, e - Math.max(x.s, t)); m += n; t = Math.max(t, e); if (n && each) each(x.b, n); }
     return m;
+  }
+
+  // This week's paid minutes per employer: planned, and worked up to now. Employers that are not in the list go under ''.
+  function byEmployer(blocks, S, monday, now, nowMin) {
+    const ids = (S.emps || []).map(e => e.id), out = {}, row = b => { const k = ids.includes(b.emp) ? b.emp : ''; return out[k] = out[k] || { id: k, term: 0, all: 0, done: 0 }; };
+    for (let i = 0; i < 7; i++) { const d = add(monday, i), hol = isHol(S, d);
+      workMin(blocks, d, 1440, (b, n) => { const r = row(b); r.all += n; if (!hol) r.term += n; });
+      if (d <= now) workMin(blocks, d, d < now ? 1440 : nowMin, (b, n) => { row(b).done += n; }); }
+    return [...ids, ''].filter(k => out[k]).map(k => out[k]);
   }
 
   function week(blocks, S, monday) {
@@ -76,6 +85,6 @@ const Logic = (() => {
     const m = mon(day), e = add(m, 6), sum = f => Object.values(log).filter(x => x.date && f(x.date)).reduce((t, x) => t + x.mins, 0);
     return { week: sum(d => d >= m && d <= e), month: sum(d => d.slice(0, 7) === day.slice(0, 7)) };
   }
-  return { iso, dt, add, today, mon, mins, hrs, isHol, starts, segs, paid, workMin, week, dayEnd, logged, fromEvent };
+  return { iso, dt, add, today, mon, mins, hrs, isHol, starts, segs, paid, workMin, week, byEmployer, dayEnd, logged, fromEvent };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

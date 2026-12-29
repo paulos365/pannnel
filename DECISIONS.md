@@ -7,6 +7,7 @@
 - **Data stays out of this repo.** It is in the panel's private storage.
 - **Work-hour rules come from the earlier Life planner.** Overlapping shifts count once, night shifts are split at midnight, and holidays are counted apart.
 - **This repo is public, as a portfolio piece.** So the code holds only general names and made-up data. Real section names and the weekly limit are typed into Settings and stay in the panel.
+- **Work hours stay out of the way.** A small button shows the total, and the bar opens on a tap. A shift that overlaps another counts once, for the one that began first.
 - **Google Calendar stays the source for its own events.** The panel reads them live and saves only which section they belong to. It can add events, but it cannot change or delete them.
 - **Five sections:** School, Work, Projects, Training and Life. Training holds exercise and language learning. Life holds family and appointments.
 - **It opens on the week,** with a switch to today and month.

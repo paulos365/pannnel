@@ -14,4 +14,5 @@
 - The summary email now fills in a usual address, saved in Settings. Another address can be typed for one send.
 - Sort, End day and Notebook change colour while they are open.
 - Connected the shift and timetable calendars, and shortened long timetable titles.
+- Shrank the work hours to a button that opens a bar split by employer. Employers are added in Settings.
 - Next: design screenshots, then a test on phone and tablet.
