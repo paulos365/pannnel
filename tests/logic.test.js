@@ -22,7 +22,8 @@ test('holiday hours are kept apart from study days', () => {
   const w = L.week(b, { hol: [{ a: '2030-01-07', b: '2030-01-07' }] }, '2030-01-07'); eq(w.term, 120); eq(w.hol, 600);
 });
 test('only the Work section counts as paid work', () => {
-  for (const sec of ['school', 'projects', 'side']) eq(L.workMin({ a: B(sec, '2030-01-07', '08:00', '10:00') }, '2030-01-07'), 0);
+  for (const sec of ['school', 'projects', 'training', 'life']) eq(L.workMin({ a: B(sec, '2030-01-07', '08:00', '10:00') }, '2030-01-07'), 0);
+  eq(L.workMin({ a: B('work', '2030-01-07', '08:00', '10:00', { unpaid: true }), b: B('work', '2030-01-07', '09:00', '11:00') }, '2030-01-07'), 120);
 });
 test('time log adds up by week and month', () => {
   const r = L.logged({ a: { date: '2030-01-07', mins: 45 }, b: { date: '2030-01-13', mins: 30 }, c: { date: '2030-01-14', mins: 60 }, d: { date: '2029-12-31', mins: 5 } }, '2030-01-09');
@@ -42,4 +43,16 @@ test('calendar events become blocks in local time', () => {
 test('all-day events show but add no hours, and the end day is not included', () => {
   const r = L.fromEvent({ id: 'e', start: { date: '2030-01-07' }, end: { date: '2030-01-09' } }, 'work');
   eq(r.length, 2); eq(L.workMin(r, '2030-01-07'), 0); eq(L.segs(r, '2030-01-08').length, 1); eq(L.segs(r, '2030-01-09').length, 0);
+});
+test('long timetable titles are shortened, others are left alone', () => {
+  const t = summary => L.fromEvent({ id: 'e', summary, start: { date: '2030-01-07' }, end: { date: '2030-01-08' } }, 'school')[0].title;
+  eq(t(': Painting, Class: ABC1234-X1, Programme A, Programme B, Lecture, Seminar'), 'Painting, Seminar'); eq(t('Lunch, with Kim'), 'Lunch, with Kim');
+});
+test('hours split by employer, planned and worked so far', () => {
+  const S = { emps: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] };
+  const b = [B('work', '2030-01-07', '10:00', '14:00', { emp: 'a' }), B('work', '2030-01-07', '13:00', '16:00', { emp: 'b' }), B('work', '2030-01-08', '10:00', '12:00', { emp: 'b' }), B('work', '2030-01-09', '10:00', '11:00', { emp: 'gone' }), B('work', '2030-01-09', '12:00', '13:00', { emp: 'a', unpaid: true })];
+  const r = L.byEmployer(b, S, '2030-01-07', '2030-01-08', 11 * 60);
+  eq(JSON.stringify(r.map(x => [x.id, x.all, x.done])), JSON.stringify([['a', 240, 240], ['b', 240, 180], ['', 60, 0]]));
+  eq(r.reduce((t, x) => t + x.term, 0), L.week(b, S, '2030-01-07').term);
+  eq(L.byEmployer(b, { ...S, hol: [{ a: '2030-01-07', b: '2030-01-07' }] }, '2030-01-07', '2030-01-06', 0)[0].term, 0);
 });

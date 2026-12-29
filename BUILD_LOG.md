@@ -3,11 +3,33 @@
 ## 2026-12-29
 
 - Read the plan and the earlier Life planner.
-- Built version 1: glass panel, work-hours bar, four sections, week and month, ideas, sorting, end-of-day note, summary email, notebook and settings.
+- Built version 1: glass panel, work-hours bar, first four sections, week and month, ideas, sorting, end-of-day note, summary email, notebook and settings.
 - Work-hour rules: the automatic checks pass.
 - Added a today view, and reading from and adding to Google Calendar.
 - Moved section names and the weekly limit out of the code and into Settings, because this repo is public.
+- Changed the sections to School, Work, Projects, Training and Life.
 - Tried the buttons in a test browser with made-up data and stand-ins for Claude's sorting and Gmail. Checked the layout at laptop, tablet and phone widths.
 - Tested from the project that Claude can write, read and update the panel's saved data.
-- Not tested yet: real sorting, a real email, adding a real calendar event, and real devices.
-- Next: real schedule data, design screenshots, then a test on phone and tablet.
+- First test by the owner: adding a calendar event, sorting and the summary email work.
+- The summary email now fills in a usual address, saved in Settings. Another address can be typed for one send.
+- Sort, End day and Notebook change colour while they are open.
+- Connected the shift and timetable calendars, and shortened long timetable titles.
+- Shrank the work hours to a button that opens a bar split by employer. Employers are added in Settings.
+- Merged the first set of changes after the owner's tests.
+
+### Where it stands
+
+Working, and tried by the owner: adding a calendar event, sorting ideas, and the end-of-day email.
+Working in the test browser: the work-hours button, employers, section settings, and the today, week and month views.
+
+### Problems found and fixed
+
+- The hours bar took too much room, so it became a button.
+- A one-time email address used to replace the saved one. Now it is used once and forgotten.
+- Timetable titles were too long to read, so the panel shortens them.
+- Open buttons looked the same as closed ones. Now they change colour.
+
+### Next
+
+- Send sorted ideas to one spreadsheet, as part of End day.
+- Choose the final look, then test on a phone and a tablet.
