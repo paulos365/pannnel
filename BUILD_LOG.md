@@ -1,0 +1,13 @@
+# Build log
+
+## 2026-12-29
+
+- Read the plan and the earlier Life planner.
+- Built version 1: glass panel, work-hours bar, four sections, week and month, ideas, sorting, end-of-day note, summary email, notebook and settings.
+- Work-hour rules: the automatic checks pass.
+- Added a today view, and reading from and adding to Google Calendar.
+- Moved section names and the weekly limit out of the code and into Settings, because this repo is public.
+- Tried the buttons in a test browser with made-up data and stand-ins for Claude's sorting and Gmail. Checked the layout at laptop, tablet and phone widths.
+- Tested from the project that Claude can write, read and update the panel's saved data.
+- Not tested yet: real sorting, a real email, adding a real calendar event, and real devices.
+- Next: real schedule data, design screenshots, then a test on phone and tablet.

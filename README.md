@@ -1,0 +1,47 @@
+# Morning Panel
+
+A private dashboard to open every morning and run the day from. It is also the place where ideas go, so that Claude can sort them and work from them.
+
+The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet and open the panel's link. The link is not written here.
+
+## What version 1 does
+
+| Part | What it does |
+| --- | --- |
+| Paid work bar | Adds up this week's hours in the Work section against a weekly limit you set. Holidays are counted apart. |
+| School, Work, Projects, Side project | Tap a tile to open its schedule and tasks. Tap again to close it. |
+| Today, week and month | Everything together, shown when all four sections are closed. It opens on the week. |
+| Google Calendar | Shows events from the calendars you choose. New items can be saved to Google Calendar. |
+| Idea | Saves a thought. Type it, or use the keyboard microphone. |
+| Sort | Claude suggests where each idea goes. You check it, then file it. |
+| End day | Shows what is done and moves unfinished tasks to tomorrow. Can email a summary. |
+| Notebook | Sorted ideas, lists, instructions for Claude, past days, and settings. |
+
+## Never save these in this repo
+
+This repo is public.
+
+- The real schedule, work hours, tasks or ideas
+- Names of employers, schools, clients or partners
+- Email addresses, and the link to the panel
+- Passwords, keys, ID numbers, bank or card details
+
+They live only in the panel's own private storage. Tests here use made-up data.
+
+## What is in here
+
+- `app/index.html`: the page
+- `app/styles.css`: the look. Colours are at the top.
+- `app/logic.js`: date and work-hour rules
+- `app/app.js`: buttons, saving and drawing
+- `tests/logic.test.js`: checks for the work-hour rules
+- `DECISIONS.md`: what was chosen, and why
+- `BUILD_LOG.md`: what was done, by date
+
+## For whoever changes the code
+
+There is no build step. Publish the four files in `app/` to the existing Claude artifact, so that its saved data stays.
+It uses these artifact capabilities: `db`, `user`, `sample`, `downloads`, and `mcp` with Gmail (`send_message`) and Google Calendar (`list_calendars`, `list_events`, `create_event`).
+Each person's data is under `data/users/<id>/`: `settings`, and `lists/blocks`, `lists/tasks`, `lists/ideas`, `lists/notes` and others. Section names and the weekly limit are in `settings`.
+
+Run the checks with `TZ=Europe/Paris node --test tests/logic.test.js`.
