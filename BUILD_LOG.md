@@ -49,6 +49,11 @@ Working in the test browser: the work-hours button, employers, section settings,
 - After the owner's first look: days of the week in columns on anything wider than a phone, a cleaner week header, and Settings moved from the Notebook to a gear at the top.
 - Added the week number to the week header. The owner approved this as the end of version 1.
 
+## 2026-12-29, version 2
+
+- Added an email button, questions to the second brain with the source notes shown, and links between related ideas.
+- Tested in a test browser with made-up data and stand-ins for Gmail, the sheet and Claude.
+
 ### Next
 
 - The owner tries the new look on a laptop, a phone and a tablet.

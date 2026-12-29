@@ -20,4 +20,7 @@
 - **Dark only.** Text is mostly regular weight. Bold is kept for what is selected and for small headings.
 - **The background is a setting.** Five pictures, saved as one value, so a new one can be added without changing the design.
 - **Motion is short and free.** It is all in the page's own styles, and it stays off when the device asks for less motion.
+- **Answers come only from saved notes, with the notes shown.** So an answer can always be checked.
+- **Links between ideas are suggested, then approved.** They follow the same rule as sorting.
+- **The email button only counts.** It looks at the last 7 days, so old unread emails don't keep it lit. Claude's Gmail connector reads one account, so a second account counts its own emails with a small script.
 - **Today's tasks have their own row.** The Idea, Sort, End day and Notebook buttons stay in sight at the bottom of the screen.
