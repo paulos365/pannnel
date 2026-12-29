@@ -16,7 +16,9 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Sort | Claude suggests where each idea goes. You check it, then file it. |
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
-| Notebook | Sorted ideas, lists, instructions for Claude, past days, and settings. |
+| Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
+| Notebook | Sorted ideas, lists, instructions for Claude, and past days. |
+| Settings | The gear at the top right: background, names, limit, summary email, employers, calendars and holidays. |
 
 ## Never save these in this repo
 
@@ -33,6 +35,7 @@ They live only in the panel's own private storage, and filed ideas also in the o
 
 - `app/index.html`: the page
 - `app/styles.css`: the look. Colours are at the top.
+- `app/bg/`: the background pictures, one wide and one tall version of each
 - `app/logic.js`: date and work-hour rules
 - `app/app.js`: buttons, saving and drawing
 - `tests/logic.test.js`: checks for the work-hour rules
@@ -41,9 +44,11 @@ They live only in the panel's own private storage, and filed ideas also in the o
 
 ## For whoever changes the code
 
-There is no build step. Publish the four files in `app/` to the existing Claude artifact, so that its saved data stays.
+There is no build step. Publish everything in `app/` to the existing Claude artifact, so that its saved data stays.
 It uses these artifact capabilities: `db`, `user`, `sample`, `downloads`, and `mcp` with Gmail (`send_message`), Google Calendar (`list_calendars`, `list_events`, `create_event`) and Google Sheets (`get_values`, `update_values`, `append_values`).
 The sheet needs a tab named `Ideas` with these columns in A to I: Added, Idea, Area, Type, Topic, Status, Original note, My notes, Ref. Its link is typed into Settings.
-Each person's data is under `data/users/<id>/`: `settings`, and `lists/blocks`, `lists/tasks`, `lists/ideas`, `lists/notes` and others. Section names and the weekly limit are in `settings`.
+Each person's data is under `data/users/<id>/`: `settings`, and `lists/blocks`, `lists/tasks`, `lists/ideas`, `lists/notes` and others. Section names, the weekly limit and the background (`bg`) are in `settings`.
+
+To add a background, put `<name>-wide.svg` and `<name>-tall.svg` in `app/bg/`, add the name to `BGS` in `app/app.js`, and add its picture and tint in `app/styles.css`.
 
 Run the checks with `TZ=Europe/Paris node --test tests/logic.test.js`.
