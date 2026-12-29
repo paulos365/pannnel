@@ -29,7 +29,14 @@ Working in the test browser: the work-hours button, employers, section settings,
 - Timetable titles were too long to read, so the panel shortens them.
 - Open buttons looked the same as closed ones. Now they change colour.
 
+### Second brain
+
+- Made a Google Sheet with an overview page and a list of ideas.
+- End day now starts with Claude's suggestions for new ideas. After an OK they are added to the sheet, and the summary email lists them.
+- If the sheet can't be reached, ideas stay in the panel and can be added later without doubles.
+- Found in testing: adding rows the usual way pushed them under the header and moved the overview's formulas. The panel now writes to the first empty row.
+- Tested against the real sheet from the project, and in the test browser with a stand-in. Still to do: the owner's first real End day with it.
+
 ### Next
 
-- Send sorted ideas to one spreadsheet, as part of End day.
 - Choose the final look, then test on a phone and a tablet.

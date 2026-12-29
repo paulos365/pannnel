@@ -12,6 +12,9 @@
 - **Five sections:** School, Work, Projects, Training and Life. Training holds exercise and language learning. Life holds family and appointments.
 - **It opens on the week,** with a switch to today and month.
 - **Claude suggests, a person files.** Sort never files an idea without a check.
+- **One Google Sheet is the second brain.** It needs no extra app, and it can be searched, filtered and given more columns. Ideas are captured only in the panel.
+- **Filing is part of End day, with a quick OK.** It can become automatic later.
+- **The panel writes only what it filed.** Changing an idea in the panel updates its own row. The status and notes typed in the sheet are never overwritten.
 - **Email is sent only when the button is pressed.**
 - **Glass look for controls only.** Schedules sit on solid cards so they stay readable.
 

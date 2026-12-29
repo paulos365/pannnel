@@ -65,3 +65,4 @@ label{display:block;margin-top:12px;font-size:14px;color:var(--mute)}dialog a{co
 #week .tk{grid-template-columns:30px minmax(0,1fr);align-items:start}#week .tk input{width:22px;height:22px;margin:7px 4px}#week .tk button{font-size:14px;padding:7px 2px}}
 @media(max-width:480px){.card{padding:16px 14px}.card>.r:first-child button{padding:8px 10px}.card>.r:first-child .r{gap:6px}}
 @media(prefers-reduced-motion:no-preference){#bar i{transition:width .4s}}
+.card a{color:inherit}
