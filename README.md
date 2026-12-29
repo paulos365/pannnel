@@ -15,7 +15,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Idea | Saves a thought. Type it, or use the keyboard microphone. |
 | Sort | Claude suggests where each idea goes. You check it, then file it. |
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
-| End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. |
+| End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Notebook | Sorted ideas, lists, instructions for Claude, past days, and settings. |
 
 ## Never save these in this repo

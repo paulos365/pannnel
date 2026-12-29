@@ -138,7 +138,7 @@ function notebook() {
   const item = ([id, i]) => h('div.it.r.bt', {}, h('p', { style: 'flex:1 1 200px' }, i.title || i.text, i.kind && h('small', { style: 'display:block' }, [SECS[i.sec] && nm(i.sec), i.topic].filter(Boolean).join(', '))), h('button', { onclick: guard(() => openSort([[id, i]], true)) }, i.kind ? 'Change' : 'File'), h('button.bad', { ariaLabel: 'Delete ' + (i.title || i.text), onclick: guard(() => remove('ideas', id, 'Idea')) }, 'Delete'));
   const group = (t, l, none) => (l.length || none) && h('div.ft', {}, h('h3', {}, t), l.length ? l.map(item) : h('p.none', {}, none));
   const lists = {}; of('list').forEach(x => (lists[x[1].list || 'List'] = lists[x[1].list || 'List'] || []).push(x));
-  const notes = Object.entries(D.notes).sort(([a], [b]) => a < b ? 1 : -1).slice(0, 14);
+  const notes = Object.entries(D.notes).filter(([, n]) => n.at).sort(([a], [b]) => a < b ? 1 : -1).slice(0, 14);
   return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook'), h('div.r', {}, h('button', { onclick: () => { oFill(); show('oD'); } }, 'Settings'), h('button', { onclick: () => { book = false; draw(); } }, 'Close'))),
     h('div.ft', {}, sheetLine()), group('Waiting to be sorted', unsorted(), 'Nothing waiting. Tap Idea to add one.'), group('Ideas', of('idea')), Object.entries(lists).map(([n, l]) => group('List: ' + n, l)), group('Instructions for Claude', of('instruction')),
     notes.length > 0 && h('div.ft', {}, h('h3', {}, 'Past days'), notes.map(([d, n]) => h('div.it', {}, h('p', {}, h('b', {}, fmt(d, { weekday: 'short', ...DM })), `: ${(n.done || []).length} done, ${(n.carried || []).length} moved`), n.text && h('p', {}, n.text)))));
@@ -239,12 +239,13 @@ function openNote() { $('nT').value = kept ? kept[0] : D.notes[TODAY]?.text || '
 // End day starts with a quick check of new ideas, then shows the day.
 function endDay(back) { kept = back ? [$('nT').value, $('nE').value] : null; if (!unsorted().length) return openNote(); toNote = true; openSort(unsorted()); }
 $('bNote').onclick = guard(() => endDay());
-async function closeDay() { const n = dayNote(), day = TODAY; const r = await Promise.all([put('notes', day, { done: n.done, carried: n.carried, text: n.text, at: Date.now() }), ...n.r.open.map(([id, t]) => put('tasks', id, { ...t, due: n.tm }))]); return r.every(Boolean); }
+async function closeDay() { const n = dayNote(), day = TODAY; const r = await Promise.all([put('notes', day, { ...D.notes[day], done: n.done, carried: n.carried, text: n.text, at: Date.now() }), ...n.r.open.map(([id, t]) => put('tasks', id, { ...t, due: n.tm }))]); return r.every(Boolean); }
 $('nF').onsubmit = async e => { e.preventDefault(); const ok = await closeDay(); if (ok) { $('nD').close(); toast('Day saved. Unfinished tasks are now due tomorrow.'); } else $('nM').textContent = 'Not everything was saved. Try again.'; };
 $('nS').onclick = async () => { const f = $('nE'), to = f.value.trim(), out = $('nM'), b = $('nS'); if (!to || !f.checkValidity()) { out.textContent = 'Type your email address first.'; f.focus(); return; } if (!mcp) { out.textContent = 'Email is not available in this view. Open the panel signed in to Claude, with Gmail connected.'; return; }
-  b.disabled = true; out.textContent = 'Sending…'; if (filing) await filing; const fl = filedToday(), n = dayNote(), li = l => l.length ? l.map(x => '- ' + x).join('\n') : '- Nothing', plan = L.segs(ALL, n.tm).map(x => `${span(x)}  ${x.b.title}`), w = L.week(ALL, S, L.mon(TODAY));
+  b.disabled = true; out.textContent = 'Sending…'; const day = TODAY; if (filing) await filing; const fl = filedToday(), n = dayNote(), li = l => l.length ? l.map(x => '- ' + x).join('\n') : '- Nothing', plan = L.segs(ALL, n.tm).map(x => `${span(x)}  ${x.b.title}`), w = L.week(ALL, S, L.mon(TODAY));
   try { if (!S.email) saveS({ email: to });
     await mcp.callTool('Gmail', 'send_message', { to: [to], subject: 'Your day, ' + fmt(TODAY, { weekday: 'long', ...DM }), body: `Done today\n${li(n.done)}\n\nMoves to tomorrow\n${li(n.carried)}\n\nTomorrow\n${li(plan)}\n\nIdeas filed today\n${li(fl.map(x => x.t + (S.sheet && !x.in ? ', not in the sheet yet' : '')))}${S.sheet ? '\nSecond Brain: ' + sheetUrl() : ''}\n\nPaid work this week: ${L.hrs(w.allHol ? w.hol : w.term)}${w.allHol ? ' (holiday week)' : w.limit ? ' of ' + L.hrs(w.limit) : ''}${n.text ? '\n\nNote\n' + n.text : ''}` });
+    put('notes', day, { ...D.notes[day], mailed: Date.now() }); // so the nightly backup does not send it again
     out.textContent = 'Sent to ' + to + '.';
   } catch (e) { out.textContent = 'The email may not have been sent (' + (e?.code || 'error') + '). Check your Sent folder in Gmail before you try again.'; } b.disabled = false; };
 
