@@ -12,7 +12,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | School, Work, Projects, Training, Life | Tap a tile to open its schedule and tasks. Tap again to close it. |
 | Today, week and month | Everything together, shown when all sections are closed. It opens on the week. |
 | Google Calendar | Shows events from the calendars you choose. New items can be saved to Google Calendar. |
-| Idea | Saves a thought. Type it, or use the keyboard microphone. |
+| Idea | Saves a thought. Type it, or tap the microphone and speak. |
 | Sort | Claude suggests where each idea goes. You check it, then file it. |
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | Ask | Type a question in the Notebook. Claude answers only from the saved ideas and shows which ones it used. |
@@ -49,7 +49,7 @@ They live only in the panel's own private storage, and filed ideas also in the o
 ## For whoever changes the code
 
 There is no build step. Publish everything in `app/` to the existing Claude artifact, so that its saved data stays.
-It uses these artifact capabilities: `db`, `user`, `sample`, `downloads`, and `mcp` with Gmail (`send_message`, `search_threads`), Google Calendar (`list_calendars`, `list_events`, `create_event`) and Google Sheets (`get_values`, `update_values`, `append_values`).
+It uses these artifact capabilities: `db`, `user`, `sample`, `downloads`, `dictation`, and `mcp` with Gmail (`send_message`, `search_threads`), Google Calendar (`list_calendars`, `list_events`, `create_event`) and Google Sheets (`get_values`, `update_values`, `append_values`).
 The sheet needs a tab named `Ideas` with these columns in A to I: Added, Idea, Area, Type, Topic, Status, Original note, My notes, Ref. Its link is typed into Settings.
 Each person's data is under `data/users/<id>/`: `settings`, and `lists/blocks`, `lists/tasks`, `lists/ideas`, `lists/notes` and others. Section names, the weekly limit and the background (`bg`) are in `settings`.
 

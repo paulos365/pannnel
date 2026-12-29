@@ -54,6 +54,8 @@ Working in the test browser: the work-hours button, employers, section settings,
 - Added an email button, questions to the second brain with the source notes shown, and links between related ideas.
 - Tested in a test browser with made-up data and stand-ins for Gmail, the sheet and Claude.
 
+- Added a microphone button to the idea box, the question box and the end-of-day line. Tested with a stand-in for the microphone.
+
 ### Next
 
 - The owner tries the new look on a laptop, a phone and a tablet.
