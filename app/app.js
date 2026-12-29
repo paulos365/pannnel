@@ -6,6 +6,7 @@ const KINDS = { task: 'Task', list: 'List', idea: 'Idea', instruction: 'Instruct
 const ICON = {
   mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  home: 'M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6',
   gear: 'M12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z',
   school: 'M3 9l9-5 9 5-9 5zM7 11.5V17c3 2.5 7 2.5 10 0v-5.5M21 9v6', work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', projects: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', training: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', life: 'M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 11.500 19 15 12 20z',
   idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z', sort: 'M4 6h16M7 12h10M10 18h4', note: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6' };
@@ -255,6 +256,10 @@ function timeLog() { const t = L.logged(D.log, TODAY), l = entries();
     l.length ? h('div.lst', {}, l.slice(0, 10).map(([id, x]) => h('button.blk', { c: 'work', onclick: () => editLog(id) }, h('span', {}, `${when(x.date)}, ${dur(x.mins)}`), x.what || 'No note'))) : h('p.none', {}, 'No time logged yet.')); }
 const cell = t => '"' + String(t).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"';
 const saveLog = () => dl.save({ filename: 'time-log.csv', data: ['date,minutes,note', ...entries().reverse().map(([, x]) => [x.date, x.mins, cell(x.what || '')].join(','))].join('\n') }).catch(() => {});
+// Home closes every open section, the Notebook and the small pop-ups, and goes back to this week.
+$('bHome').onclick = () => { open.clear(); book = false; mode = 'week'; day = TODAY; monday = L.mon(TODAY); month = TODAY.slice(0, 7);
+  for (const [x, b] of [['hX', 'hB'], ['mX', 'bMail']]) { $(x).hidden = true; $(b).setAttribute('aria-expanded', false); }
+  draw(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 const toggle = s => { open.has(s) ? open.delete(s) : open.add(s); draw(); };
 
 /* ---- dialogs ---- */
@@ -366,7 +371,7 @@ document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('
 for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
 $('bMail').append(icon('mail'), h('em', { hidden: true })); $('bMail').onclick = () => { const x = $('mX').hidden; $('mX').hidden = !x; $('bMail').setAttribute('aria-expanded', x); if (x) { $('hX').hidden = true; $('hB').setAttribute('aria-expanded', false); readMail(); } };
-$('bSet').append(icon('gear')); $('bSet').onclick = () => { oFill(); show('oD'); };
+$('bHome').append(icon('home')); $('bSet').append(icon('gear')); $('bSet').onclick = () => { oFill(); show('oD'); };
 ['iT', 'nT'].forEach(i => addMic($(i))); addMic(askIn); micShow(); for (const i of ['iD', 'nD']) $(i).addEventListener('close', hush);
 $('bBook').onclick = () => { book = !book; draw(); };
 draw();

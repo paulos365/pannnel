@@ -56,6 +56,8 @@ Working in the test browser: the work-hours button, employers, section settings,
 
 - Added a microphone button to the idea box, the question box and the end-of-day line. Tested with a stand-in for the microphone.
 
+- Added a home button that closes everything open and goes back to this week.
+
 ### Next
 
 - The owner tries the new look on a laptop, a phone and a tablet.

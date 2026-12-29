@@ -21,6 +21,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
 | Notebook | Sorted ideas, lists, instructions for Claude, and past days. |
+| Home | One tap closes every open section and the Notebook, and goes back to this week. |
 | Settings | The gear at the top right: background, names, limit, summary email, employers, calendars and holidays. |
 
 ## Never save these in this repo
