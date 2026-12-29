@@ -56,8 +56,10 @@ const Logic = (() => {
   }
   // One Google Calendar event as one or more blocks, in this device's own time. Long events get a block per day.
   const two = n => String(n).padStart(2, '0'), hhmm = d => two(d.getHours()) + ':' + two(d.getMinutes());
+  // Timetable exports pack codes into the title, as in ": Course, Class: codes, Lecture". Keep the course and the type.
+  const tidy = t => { const m = /^:?\s*(.+?), Class: .*?([^,]+)$/.exec(t); return m ? m[1] + ', ' + m[2].trim() : t; };
   function fromEvent(ev, sec, unpaid) {
-    const base = { title: ev.summary || 'Busy', sec, unpaid: !!unpaid, until: null, skip: [], g: ev.recurringEventId || ev.id, link: ev.htmlLink || '' }, out = [];
+    const base = { title: tidy(ev.summary || 'Busy'), sec, unpaid: !!unpaid, until: null, skip: [], g: ev.recurringEventId || ev.id, link: ev.htmlLink || '' }, out = [];
     if (ev.start?.date) { for (let d = ev.start.date, n = 0; (d < (ev.end?.date || add(d, 1))) && n < 60; d = add(d, 1), n++) out.push({ ...base, date: d, allDay: true, start: '00:00', end: '00:00' }); return out; }
     const a = new Date(ev.start?.dateTime), z = new Date(ev.end?.dateTime || ev.start?.dateTime);
     if (isNaN(a) || isNaN(z)) return out;

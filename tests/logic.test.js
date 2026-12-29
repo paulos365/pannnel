@@ -44,3 +44,7 @@ test('all-day events show but add no hours, and the end day is not included', ()
   const r = L.fromEvent({ id: 'e', start: { date: '2030-01-07' }, end: { date: '2030-01-09' } }, 'work');
   eq(r.length, 2); eq(L.workMin(r, '2030-01-07'), 0); eq(L.segs(r, '2030-01-08').length, 1); eq(L.segs(r, '2030-01-09').length, 0);
 });
+test('long timetable titles are shortened, others are left alone', () => {
+  const t = summary => L.fromEvent({ id: 'e', summary, start: { date: '2030-01-07' }, end: { date: '2030-01-08' } }, 'school')[0].title;
+  eq(t(': Painting, Class: ABC1234-X1, Programme A, Programme B, Lecture, Seminar'), 'Painting, Seminar'); eq(t('Lunch, with Kim'), 'Lunch, with Kim');
+});

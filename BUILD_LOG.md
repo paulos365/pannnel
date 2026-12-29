@@ -13,4 +13,5 @@
 - First test by the owner: adding a calendar event, sorting and the summary email work.
 - The summary email now fills in a usual address, saved in Settings. Another address can be typed for one send.
 - Sort, End day and Notebook change colour while they are open.
-- Next: real schedule data, design screenshots, then a test on phone and tablet.
+- Connected the shift and timetable calendars, and shortened long timetable titles.
+- Next: design screenshots, then a test on phone and tablet.
