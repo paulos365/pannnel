@@ -8,6 +8,7 @@
 - **Work-hour rules come from the earlier Life planner.** Overlapping shifts count once, night shifts are split at midnight, and holidays are counted apart.
 - **This repo is public, as a portfolio piece.** So the code holds only general names and made-up data. Real section names and the weekly limit are typed into Settings and stay in the panel.
 - **Google Calendar stays the source for its own events.** The panel reads them live and saves only which section they belong to. It can add events, but it cannot change or delete them.
+- **Five sections:** School, Work, Projects, Training and Life. Training holds exercise and language learning. Life holds family and appointments.
 - **It opens on the week,** with a switch to today and month.
 - **Claude suggests, a person files.** Sort never files an idea without a check.
 - **Email is sent only when the button is pressed.**
@@ -15,5 +16,4 @@
 
 ## Open
 
-- Whether other parts of life need their own sections.
 - The final look, once the design screenshots are in.

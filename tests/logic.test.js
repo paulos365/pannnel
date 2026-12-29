@@ -22,7 +22,8 @@ test('holiday hours are kept apart from study days', () => {
   const w = L.week(b, { hol: [{ a: '2030-01-07', b: '2030-01-07' }] }, '2030-01-07'); eq(w.term, 120); eq(w.hol, 600);
 });
 test('only the Work section counts as paid work', () => {
-  for (const sec of ['school', 'projects', 'side']) eq(L.workMin({ a: B(sec, '2030-01-07', '08:00', '10:00') }, '2030-01-07'), 0);
+  for (const sec of ['school', 'projects', 'training', 'life']) eq(L.workMin({ a: B(sec, '2030-01-07', '08:00', '10:00') }, '2030-01-07'), 0);
+  eq(L.workMin({ a: B('work', '2030-01-07', '08:00', '10:00', { unpaid: true }), b: B('work', '2030-01-07', '09:00', '11:00') }, '2030-01-07'), 120);
 });
 test('time log adds up by week and month', () => {
   const r = L.logged({ a: { date: '2030-01-07', mins: 45 }, b: { date: '2030-01-13', mins: 30 }, c: { date: '2030-01-14', mins: 60 }, d: { date: '2029-12-31', mins: 5 } }, '2030-01-09');

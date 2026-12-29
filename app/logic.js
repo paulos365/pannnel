@@ -26,8 +26,8 @@ const Logic = (() => {
     return out.sort((x, y) => x.s - y.s || x.e - y.e);
   }
 
-  // Only the Work section counts as paid work.
-  const paid = b => b.sec === 'work';
+  // Only the Work section counts as paid work, and single items there can be left out.
+  const paid = b => b.sec === 'work' && !b.unpaid;
 
   // Paid minutes on a day. Overlapping work is counted once.
   function workMin(blocks, d) {
@@ -56,8 +56,8 @@ const Logic = (() => {
   }
   // One Google Calendar event as one or more blocks, in this device's own time. Long events get a block per day.
   const two = n => String(n).padStart(2, '0'), hhmm = d => two(d.getHours()) + ':' + two(d.getMinutes());
-  function fromEvent(ev, sec) {
-    const base = { title: ev.summary || 'Busy', sec, until: null, skip: [], g: ev.recurringEventId || ev.id, link: ev.htmlLink || '' }, out = [];
+  function fromEvent(ev, sec, unpaid) {
+    const base = { title: ev.summary || 'Busy', sec, unpaid: !!unpaid, until: null, skip: [], g: ev.recurringEventId || ev.id, link: ev.htmlLink || '' }, out = [];
     if (ev.start?.date) { for (let d = ev.start.date, n = 0; (d < (ev.end?.date || add(d, 1))) && n < 60; d = add(d, 1), n++) out.push({ ...base, date: d, allDay: true, start: '00:00', end: '00:00' }); return out; }
     const a = new Date(ev.start?.dateTime), z = new Date(ev.end?.dateTime || ev.start?.dateTime);
     if (isNaN(a) || isNaN(z)) return out;
