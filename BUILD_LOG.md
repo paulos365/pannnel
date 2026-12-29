@@ -35,7 +35,9 @@ Working in the test browser: the work-hours button, employers, section settings,
 - End day now starts with Claude's suggestions for new ideas. After an OK they are added to the sheet, and the summary email lists them.
 - If the sheet can't be reached, ideas stay in the panel and can be added later without doubles.
 - Found in testing: adding rows the usual way pushed them under the header and moved the overview's formulas. The panel now writes to the first empty row.
-- Tested against the real sheet from the project, and in the test browser with a stand-in. Still to do: the owner's first real End day with it.
+- Tested against the real sheet from the project, and in the test browser with a stand-in. The owner's first real idea was filed and reached the sheet.
+
+- Added a nightly backup for End day. The panel notes when a day was closed and when its email was sent, so nothing is done twice.
 
 ### Next
 

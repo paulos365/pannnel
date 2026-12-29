@@ -15,7 +15,7 @@
 - **One Google Sheet is the second brain.** It needs no extra app, and it can be searched, filtered and given more columns. Ideas are captured only in the panel.
 - **Filing is part of End day, with a quick OK.** It can become automatic later.
 - **The panel writes only what it filed.** Changing an idea in the panel updates its own row. The status and notes typed in the sheet are never overwritten.
-- **Email is sent only when the button is pressed.**
+- **The End day buttons come first, with a nightly backup.** If they were not pressed by 23:30, a scheduled task moves unfinished tasks and emails the summary. It never files ideas, because those need an OK.
 - **Glass look for controls only.** Schedules sit on solid cards so they stay readable.
 
 ## Open
