@@ -23,4 +23,5 @@
 - **Answers come only from saved notes, with the notes shown.** So an answer can always be checked.
 - **Links between ideas are suggested, then approved.** They follow the same rule as sorting.
 - **The email button only counts.** It looks at the last 7 days, so old unread emails don't keep it lit. Claude's Gmail connector reads one account, so a second account counts its own emails with a small script.
+- **The microphone uses Claude's own dictation.** The panel gets only the words, never the sound. Where it isn't offered, such as the panel installed as its own app or the Claude phone app, the button is hidden and the device's own dictation is suggested.
 - **Today's tasks have their own row.** The Idea, Sort, End day and Notebook buttons stay in sight at the bottom of the screen.

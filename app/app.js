@@ -4,6 +4,7 @@ const SECS = { school: 'School', work: 'Work', projects: 'Projects', training: '
 const BGS = { leaves: 'Green leaves', hills: 'Night hills', waves: 'Blue waves', ribbons: 'Purple ribbons', plain: 'Plain dark' }; // Pictures are in the bg folder: <name>-wide.svg and <name>-tall.svg.
 const KINDS = { task: 'Task', list: 'List', idea: 'Idea', instruction: 'Instruction for Claude' };
 const ICON = {
+  mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
   gear: 'M12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z',
   school: 'M3 9l9-5 9 5-9 5zM7 11.5V17c3 2.5 7 2.5 10 0v-5.5M21 9v6', work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', projects: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', training: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', life: 'M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 11.500 19 15 12 20z',
@@ -99,7 +100,7 @@ function drawMail() {
    Claude answers only from the notes, and every answer names the notes that it used. */
 let asking = null;
 const askIn = h('input', { id: 'askQ', maxLength: 500, placeholder: 'For example: what ideas do I have for my shop?', 'data-k': 'ask' }), askGo = h('button.pri', {}, 'Ask'), askOut = h('div', { role: 'status' });
-const askBox = h('form', { onsubmit: e => { e.preventDefault(); runAsk(askIn.value.trim()); } }, h('label', { htmlFor: 'askQ' }, 'Ask your second brain'), h('div.rowx', {}, askIn, askGo), askOut);
+const askBox = h('form', { onsubmit: async e => { e.preventDefault(); await hush(); runAsk(askIn.value.trim()); } }, h('label', { htmlFor: 'askQ' }, 'Ask your second brain'), h('div.rowx', {}, askIn, askGo), askOut);
 async function allNotes() {
   let rows = [], miss = false;
   if (S.sheet && mcp) try { rows = (await call('get_values', { spreadsheetId: S.sheet, range: 'Ideas!A2:I' }, true, GS)).values || []; } catch { miss = true; } // the sheet also has the status and notes typed there
@@ -125,6 +126,29 @@ Notes: ${JSON.stringify(fit)}`, { modelTier: 'default', cache: false, signal: me
       h('p.s', {}, miss ? 'Your sheet could not be read, so this uses only the notes in the panel.' : fit.length < notes.length ? `Only your newest ${fit.length} notes were read.` : ''));
   } catch (e) { if (asking === me) askOut.replaceChildren(h('p.s', {}, 'Claude could not answer right now (' + (e?.code || 'error') + '). Try again later.')); }
 });
+
+/* ---- Microphone ----
+   Claude listens and hands the page only the words. It works in Chrome or Edge and in the main window of the Claude desktop app.
+   Everywhere else the button stays hidden, and the keyboard's own dictation still works. */
+let dict = null, micOn = null, heard = '', first = false; // the field being filled, its text so far, and whether nothing was said yet
+const mics = [], micSay = t => { if (micOn) micOn.note.textContent = t; };
+const MIC = { not_granted: 'The microphone is turned off for this panel. Allow it in your browser or in the panel’s Permissions menu.', rate_limited: 'The microphone is busy. Try again in a moment.', upstream_error: 'The microphone did not work. Try again, or type.' };
+const join = t => { const gap = first && heard && !/\s$/.test(heard) && /^[\p{L}\p{N}]/u.test(t) ? ' ' : ''; const s = heard + gap + (heard ? t : t.trimStart()), n = micOn.field.maxLength; return n > 0 ? s.slice(0, n) : s; };
+const hush = async () => { if (dict && micOn) await dict.stop().catch(() => {}); }; // waits for the last words
+function addMic(field) {
+  const btn = h('button.mic', { type: 'button', hidden: true, ariaLabel: 'Speak', title: 'Speak' }, icon('mic')), note = h('p.s', { role: 'status' }), box = h('div.mf'), m = { field, btn, note };
+  field.replaceWith(box); box.append(field, btn); (box.closest('.rowx') || box).after(note); mics.push(m);
+  field.addEventListener('input', () => { if (micOn === m) { heard = field.value; first = true; } }); // typing while speaking is kept
+  btn.onclick = () => { if (!dict) return; if (micOn) { const same = micOn === m; dict.stop().catch(() => {}); if (same) return; note.textContent = 'Tap again to speak here.'; return; }
+    micOn = m; heard = field.value; first = true; note.textContent = '';
+    dict.start().catch(e => { const c = e?.code; if (c === 'unavailable') { dict = null; micShow(); note.textContent = 'The microphone is not available here. You can still type.'; } else if (c !== 'dismissed' && c !== 'stopped') note.textContent = MIC[c] || MIC.upstream_error; if (!dict?.active()) micOn = null; }); };
+}
+function micShow() { for (const m of mics) { m.btn.hidden = !dict; m.field.classList.toggle('hasmic', !!dict); } $('iHint').textContent = dict ? 'Type it, or tap the microphone and speak' : /Windows/.test(navigator.userAgent) ? 'Type it, or press the Windows key and H to speak' : 'Type it, or tap the microphone on your keyboard and speak'; }
+function micStart(d) { dict = d; micShow(); if (!d) return;
+  d.onPartial(({ text }) => { if (micOn) micOn.field.value = join(text); });
+  d.onFinal(({ text }) => { if (micOn) { micOn.field.value = heard = join(text); first = false; } });
+  d.onState(({ state, reason }) => { const m = micOn; if (!m) return; const on = state !== 'idle'; m.btn.setAttribute('aria-pressed', on); m.btn.ariaLabel = m.btn.title = on ? 'Stop listening' : 'Speak';
+    if (state === 'starting') micSay('Starting the microphone…'); else if (state === 'listening') micSay('Listening. Tap the microphone to stop.'); else if (!on) { micSay(MIC[reason] || ''); m.field.value = heard; micOn = null; } }); }
 
 /* ---- Related ideas ---- a link is saved on one idea and shown on both */
 const label = id => D.ideas[id]?.title || D.ideas[id]?.text.slice(0, 80) || '';
@@ -212,6 +236,7 @@ function draw() {
   merge();
   const k = document.activeElement?.dataset?.k;
   if (ready) paintBg();
+  if (micOn?.field === askIn && !book) hush();
   drawControls(); drawMail();
   const plan = !book && !open.size && mode !== 'today', todo = plan ? [...dayTasks(TODAY), ...doneOn(TODAY)] : []; $('todo').hidden = !todo.length; $('dL').replaceChildren(...todo.map(task));
   const view = [ready, book, [...open], mode, monday, month, day].join(), moved = view !== seenView; seenView = view; // cards slide in only when the view changes
@@ -264,7 +289,7 @@ function gButton() { const b = $('gX'); b.hidden = !ed.id; TWICE(b, 'Delete', ()
 $('gF').onsubmit = async e => { e.preventDefault(); const mins = (+$('gH').value || 0) * 60 + (+$('gM').value || 0), { id } = ed; if (mins < 1) { $('gE').textContent = 'Add at least one minute.'; return; }
   $('gD').close(); const ok = await put('log', id || nid('l'), { date: $('gDt').value, mins, what: $('gW').value.trim(), at: D.log[id]?.at || Date.now() }); if (ok) toast(dur(mins) + ' saved'); };
 $('bIdea').onclick = guard(() => show('iD'));
-$('iF').onsubmit = async e => { e.preventDefault(); const text = $('iT').value.trim(); if (!text) return; $('iT').value = ''; $('iD').close(); const ok = await put('ideas', nid('i'), { text, at: Date.now(), kind: null }); toast(ok ? 'Idea saved' : 'The idea did not save. Copy it from the Notebook before you close the panel.'); };
+$('iF').onsubmit = async e => { e.preventDefault(); await hush(); const text = $('iT').value.trim(); if (!text) return; $('iT').value = ''; $('iD').close(); const ok = await put('ideas', nid('i'), { text, at: Date.now(), kind: null }); toast(ok ? 'Idea saved' : 'The idea did not save. Copy it from the Notebook before you close the panel.'); };
 
 /* Sort: Claude suggests, you check, then it files. Without Claude you can choose by hand. */
 const pick = (o, v) => h('select', {}, Object.entries(o).map(([k, t]) => h('option', { value: k, selected: k === v }, t)));
@@ -310,8 +335,8 @@ function openNote() { $('nT').value = kept ? kept[0] : D.notes[TODAY]?.text || '
 function endDay(back) { kept = back ? [$('nT').value, $('nE').value] : null; if (!unsorted().length) return openNote(); toNote = true; openSort(unsorted()); }
 $('bNote').onclick = guard(() => endDay());
 async function closeDay() { const n = dayNote(), day = TODAY; const r = await Promise.all([put('notes', day, { ...D.notes[day], done: n.done, carried: n.carried, text: n.text, at: Date.now() }), ...n.r.open.map(([id, t]) => put('tasks', id, { ...t, due: n.tm }))]); return r.every(Boolean); }
-$('nF').onsubmit = async e => { e.preventDefault(); const ok = await closeDay(); if (ok) { $('nD').close(); toast('Day saved. Unfinished tasks are now due tomorrow.'); } else $('nM').textContent = 'Not everything was saved. Try again.'; };
-$('nS').onclick = async () => { const f = $('nE'), to = f.value.trim(), out = $('nM'), b = $('nS'); if (!to || !f.checkValidity()) { out.textContent = 'Type your email address first.'; f.focus(); return; } if (!mcp) { out.textContent = 'Email is not available in this view. Open the panel signed in to Claude, with Gmail connected.'; return; }
+$('nF').onsubmit = async e => { e.preventDefault(); await hush(); const ok = await closeDay(); if (ok) { $('nD').close(); toast('Day saved. Unfinished tasks are now due tomorrow.'); } else $('nM').textContent = 'Not everything was saved. Try again.'; };
+$('nS').onclick = async () => { await hush(); const f = $('nE'), to = f.value.trim(), out = $('nM'), b = $('nS'); if (!to || !f.checkValidity()) { out.textContent = 'Type your email address first.'; f.focus(); return; } if (!mcp) { out.textContent = 'Email is not available in this view. Open the panel signed in to Claude, with Gmail connected.'; return; }
   b.disabled = true; out.textContent = 'Sending…'; const day = TODAY; if (filing) await filing; const fl = filedToday(), n = dayNote(), li = l => l.length ? l.map(x => '- ' + x).join('\n') : '- Nothing', plan = L.segs(ALL, n.tm).map(x => `${span(x)}  ${x.b.title}`), w = L.week(ALL, S, L.mon(TODAY));
   try { if (!S.email) saveS({ email: to });
     await mcp.callTool('Gmail', 'send_message', { to: [to], subject: 'Your day, ' + fmt(TODAY, { weekday: 'long', ...DM }), body: `Done today\n${li(n.done)}\n\nMoves to tomorrow\n${li(n.carried)}\n\nTomorrow\n${li(plan)}\n\nIdeas filed today\n${li(fl.map(x => x.t + (S.sheet && !x.in ? ', not in the sheet yet' : '')))}${S.sheet ? '\nSecond Brain: ' + sheetUrl() : ''}\n\nPaid work this week: ${L.hrs(w.allHol ? w.hol : w.term)}${w.allHol ? ' (holiday week)' : w.limit ? ' of ' + L.hrs(w.limit) : ''}${n.text ? '\n\nNote\n' + n.text : ''}` });
@@ -342,6 +367,7 @@ for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { 
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
 $('bMail').append(icon('mail'), h('em', { hidden: true })); $('bMail').onclick = () => { const x = $('mX').hidden; $('mX').hidden = !x; $('bMail').setAttribute('aria-expanded', x); if (x) { $('hX').hidden = true; $('hB').setAttribute('aria-expanded', false); readMail(); } };
 $('bSet').append(icon('gear')); $('bSet').onclick = () => { oFill(); show('oD'); };
+['iT', 'nT'].forEach(i => addMic($(i))); addMic(askIn); micShow(); for (const i of ['iD', 'nD']) $(i).addEventListener('close', hush);
 $('bBook').onclick = () => { book = !book; draw(); };
 draw();
 setInterval(() => { const t = L.today(); if (t !== TODAY) { if (monday === L.mon(TODAY)) monday = L.mon(t); if (month === TODAY.slice(0, 7)) month = t.slice(0, 7); if (day === TODAY) day = t; TODAY = t; draw(); } else drawControls(); }, 60000);
@@ -356,7 +382,7 @@ setTimeout(() => { if (!document.documentElement.dataset.bg) paintBg(); }, 2500)
 (async () => {
   const c = window.claude, off = () => { ready = true; draw(); say('Preview only. Changes here are not saved. Open the panel signed in to Claude.'); };
   if (!c?.use) return off();
-  c.use('downloads').then(x => dl = x); c.use('sample').then(x => sample = x); c.use('mcp').then(x => { mcp = x; sync(true); draw(); readMail(); });
+  c.use('downloads').then(x => dl = x); c.use('sample').then(x => sample = x); c.use('dictation').then(micStart, () => {}); c.use('mcp').then(x => { mcp = x; sync(true); draw(); readMail(); });
   const slow = setTimeout(() => { if (!ready) say('Still loading. Check your connection.'); }, 10000);
   const dead = e => { clearTimeout(slow); ready = false; live = false; $('msg').hidden = false; say('The panel lost its connection to your data. Close it and open it again. (' + (e?.code || 'error') + ')'); };
   try { const [db, user] = await Promise.all([c.use('db'), c.use('user')]), me = user && await user.id(); if (!db || !me) return off();
