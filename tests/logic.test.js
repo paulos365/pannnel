@@ -56,3 +56,7 @@ test('hours split by employer, planned and worked so far', () => {
   eq(r.reduce((t, x) => t + x.term, 0), L.week(b, S, '2030-01-07').term);
   eq(L.byEmployer(b, { ...S, hol: [{ a: '2030-01-07', b: '2030-01-07' }] }, '2030-01-07', '2030-01-06', 0)[0].term, 0);
 });
+test('a Second Brain row keeps text as text', () => {
+  const r = L.sheetRow('i1', { text: '=1+1', title: '1/2', kind: 'task', topic: 'T', at: new Date(2030, 0, 7, 23, 30).getTime() }, 'Life', { task: 'Task' });
+  eq(JSON.stringify(r), JSON.stringify(['2030-01-07', "'1/2", "'Life", "'Task", "'T", "'In the panel", "'=1+1", '', "'i1"]));
+});

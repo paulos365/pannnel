@@ -55,6 +55,13 @@ const Logic = (() => {
     return { term, hol, holDays, allHol, limit, level: allHol || !limit ? 'ok' : term > limit ? 'over' : term >= limit * .85 ? 'near' : 'ok' };
   }
 
+  // One row for the Second Brain sheet: added, idea, area, type, topic, status, original note, my notes, ref.
+  // The leading apostrophe keeps text as text, so a note such as "1/2" or "=1+1" is never turned into a date or a sum.
+  function sheetRow(id, i, area, kinds) {
+    const t = x => x ? "'" + x : '', d = new Date(i.at), p = n => String(n).padStart(2, '0');
+    return [`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, t(i.title || i.text), t(area), t(kinds[i.kind]), t(i.list || i.topic), t(i.kind === 'task' ? 'In the panel' : 'New'), t(i.text), '', t(id)];
+  }
+
   // The end-of-day note: what was finished today, and what is still open and due.
   function dayEnd(tasks, day) {
     const all = Object.entries(tasks);
@@ -85,6 +92,6 @@ const Logic = (() => {
     const m = mon(day), e = add(m, 6), sum = f => Object.values(log).filter(x => x.date && f(x.date)).reduce((t, x) => t + x.mins, 0);
     return { week: sum(d => d >= m && d <= e), month: sum(d => d.slice(0, 7) === day.slice(0, 7)) };
   }
-  return { iso, dt, add, today, mon, mins, hrs, isHol, starts, segs, paid, workMin, week, byEmployer, dayEnd, logged, fromEvent };
+  return { iso, dt, add, today, mon, mins, hrs, isHol, starts, segs, paid, workMin, week, byEmployer, sheetRow, dayEnd, logged, fromEvent };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
