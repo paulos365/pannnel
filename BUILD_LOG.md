@@ -15,4 +15,21 @@
 - Sort, End day and Notebook change colour while they are open.
 - Connected the shift and timetable calendars, and shortened long timetable titles.
 - Shrank the work hours to a button that opens a bar split by employer. Employers are added in Settings.
-- Next: design screenshots, then a test on phone and tablet.
+- Merged the first set of changes after the owner's tests.
+
+### Where it stands
+
+Working, and tried by the owner: adding a calendar event, sorting ideas, and the end-of-day email.
+Working in the test browser: the work-hours button, employers, section settings, and the today, week and month views.
+
+### Problems found and fixed
+
+- The hours bar took too much room, so it became a button.
+- A one-time email address used to replace the saved one. Now it is used once and forgotten.
+- Timetable titles were too long to read, so the panel shortens them.
+- Open buttons looked the same as closed ones. Now they change colour.
+
+### Next
+
+- Send sorted ideas to one spreadsheet, as part of End day.
+- Choose the final look, then test on a phone and a tablet.
