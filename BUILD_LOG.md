@@ -46,6 +46,8 @@ Working in the test browser: the work-hours button, employers, section settings,
 - Each section now shows how many of its tasks are done. Today's tasks moved out of the week view into their own row.
 - Checked in a test browser with made-up data at five widths, from a small phone to a laptop: every view and window, all five backgrounds, saving, sorting, filing and the summary email.
 
+- After the owner's first look: days of the week in columns on anything wider than a phone, a cleaner week header, and Settings moved from the Notebook to a gear at the top.
+
 ### Next
 
 - The owner tries the new look on a laptop, a phone and a tablet.

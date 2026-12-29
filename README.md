@@ -17,7 +17,8 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
-| Notebook | Sorted ideas, lists, instructions for Claude, past days, and settings. |
+| Notebook | Sorted ideas, lists, instructions for Claude, and past days. |
+| Settings | The gear at the top right: background, names, limit, summary email, employers, calendars and holidays. |
 
 ## Never save these in this repo
 

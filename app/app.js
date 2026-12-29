@@ -4,6 +4,7 @@ const SECS = { school: 'School', work: 'Work', projects: 'Projects', training: '
 const BGS = { leaves: 'Green leaves', hills: 'Night hills', waves: 'Blue waves', ribbons: 'Purple ribbons', plain: 'Plain dark' }; // Pictures are in the bg folder: <name>-wide.svg and <name>-tall.svg.
 const KINDS = { task: 'Task', list: 'List', idea: 'Idea', instruction: 'Instruction for Claude' };
 const ICON = {
+  gear: 'M12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z',
   school: 'M3 9l9-5 9 5-9 5zM7 11.5V17c3 2.5 7 2.5 10 0v-5.5M21 9v6', work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', projects: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', training: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', life: 'M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 11.500 19 15 12 20z',
   idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z', sort: 'M4 6h16M7 12h10M10 18h4', note: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6' };
 /* h('div.card', {props}, children) builds an element. Text is always set as text, never as HTML. */
@@ -124,8 +125,8 @@ const dayTasks = d => Object.entries(D.tasks).filter(([, x]) => !x.done && x.due
 function overview() {
   const wk = mode === 'week', td = mode === 'today', here = td ? day === TODAY : wk ? monday === L.mon(TODAY) : month === TODAY.slice(0, 7);
   const nav = n => { if (td) day = L.add(day, n); else if (wk) monday = L.add(monday, 7 * n); else { const d = L.dt(month + '-01'); d.setUTCMonth(d.getUTCMonth() + n); month = L.iso(d).slice(0, 7); } draw(); };
-  const w = L.week(ALL, S, monday), go = m => { mode = m; if (m === 'today') day = TODAY; if (m === 'month') month = L.add(monday, 3).slice(0, 7); draw(); };
-  const head = h('div.head.r.bt', {}, h('div', {}, h('h2', {}, td ? (day === TODAY ? 'Today, ' : '') + fmt(day, { weekday: 'long', ...DM }) : wk ? fmt(monday, DM) + ' to ' + fmt(L.add(monday, 6), DM) : fmt(month + '-01', { month: 'long', year: 'numeric' })), wk && h('small', { style: w.level === 'over' ? 'color:var(--over)' : '' }, w.allHol ? 'Holiday week' : L.hrs(w.term) + ' paid work' + (w.level === 'over' ? ', over the limit' : ''))),
+  const go = m => { mode = m; if (m === 'today') day = TODAY; if (m === 'month') month = L.add(monday, 3).slice(0, 7); draw(); };
+  const head = h('div.head.r.bt', {}, h('div', {}, h('h2', {}, td ? (day === TODAY ? 'Today, ' : '') + fmt(day, { weekday: 'long', ...DM }) : wk ? fmt(monday, DM) + ' to ' + fmt(L.add(monday, 6), DM) : fmt(month + '-01', { month: 'long', year: 'numeric' }))),
     h('div.r', {}, h('div.seg', {}, [['today', 'Today'], ['week', 'Week'], ['month', 'Month']].map(([m, t]) => h('button', { 'data-k': m, 'aria-pressed': mode === m, onclick: () => go(m) }, t))),
       h('button', { 'data-k': 'prev', ariaLabel: 'Previous ' + (td ? 'day' : mode), onclick: () => nav(-1) }, '‹'), h('button', { 'data-k': 'next', ariaLabel: 'Next ' + (td ? 'day' : mode), onclick: () => nav(1) }, '›'), !here && h('button', { 'data-k': 'now', onclick: () => { day = TODAY; monday = L.mon(TODAY); month = TODAY.slice(0, 7); draw(); } }, td ? 'Back to today' : wk ? 'This week' : 'This month')));
   let body;
@@ -146,7 +147,7 @@ function notebook() {
   const group = (t, l, none) => (l.length || none) && h('div.ft', {}, h('h3', {}, t), l.length ? l.map(item) : h('p.none', {}, none));
   const lists = {}; of('list').forEach(x => (lists[x[1].list || 'List'] = lists[x[1].list || 'List'] || []).push(x));
   const notes = Object.entries(D.notes).filter(([, n]) => n.at).sort(([a], [b]) => a < b ? 1 : -1).slice(0, 14);
-  return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook'), h('div.r', {}, h('button', { onclick: () => { oFill(); show('oD'); } }, 'Settings'), h('button', { onclick: () => { book = false; draw(); } }, 'Close'))),
+  return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook'), h('div.r', {}, h('button', { onclick: () => { book = false; draw(); } }, 'Close'))),
     h('div.ft', {}, sheetLine()), group('Waiting to be sorted', unsorted(), 'Nothing waiting. Tap Idea to add one.'), group('Ideas', of('idea')), Object.entries(lists).map(([n, l]) => group('List: ' + n, l)), group('Instructions for Claude', of('instruction')),
     notes.length > 0 && h('div.ft', {}, h('h3', {}, 'Past days'), notes.map(([d, n]) => h('div.it', {}, h('p', {}, h('b', {}, fmt(d, { weekday: 'short', ...DM })), `: ${(n.done || []).length} done, ${(n.carried || []).length} moved`), n.text && h('p', {}, n.text)))));
 }
@@ -279,6 +280,7 @@ document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('
 /* ---- start ---- */
 for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
+$('bSet').append(icon('gear')); $('bSet').onclick = () => { oFill(); show('oD'); };
 $('bBook').onclick = () => { book = !book; draw(); };
 draw();
 setInterval(() => { const t = L.today(); if (t !== TODAY) { if (monday === L.mon(TODAY)) monday = L.mon(t); if (month === TODAY.slice(0, 7)) month = t.slice(0, 7); if (day === TODAY) day = t; TODAY = t; draw(); } else drawControls(); }, 60000);
