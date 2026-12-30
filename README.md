@@ -1,4 +1,4 @@
-# Morning Panel
+# pannnel
 
 A private dashboard to open every morning and run the day from. It is also the place where ideas go, so that Claude can sort them and work from them.
 

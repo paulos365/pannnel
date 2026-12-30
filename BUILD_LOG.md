@@ -58,6 +58,10 @@ Working in the test browser: the work-hours button, employers, section settings,
 
 - Added a home button that closes everything open and goes back to this week.
 
+## 2026-12-30
+
+- Renamed the panel to pannnel, the same as this repo.
+
 ### Next
 
 - The owner tries the new look on a laptop, a phone and a tablet.
