@@ -64,6 +64,7 @@ Working in the test browser: the work-hours button, employers, section settings,
 - Added an X at the top right of every section, window and pop-up.
 - Added a training plan to the Training section, with session cards, logging, a weekly check-in and the plan's own rules. Tested with made-up calendar data on laptop, tablet and phone sizes.
 - After the owner's first look: a week can use other days, strength sessions stay on days with a class or a shift, and one that doesn't gets a warning.
+- The email button now counts only Gmail's Primary tab, without purchases.
 
 ### Next
 

@@ -84,12 +84,12 @@ const sheetLine = () => { const n = waiting().length; return h('div', {}, h('p.s
   S.sheet && h('div.r', { style: 'margin-top:6px' }, h('a', { href: sheetUrl(), target: '_blank', rel: 'noopener' }, 'Open Second Brain'), n > 0 && !filing && h('button', { type: 'button', onclick: () => { fileSheet(); draw(); if ($('nD').open) nFill(); } }, 'Add them now'))); };
 
 /* ---- Email button ----
-   Only counts unread emails from the last 7 days. Claude's Gmail connector reads one account.
+   Only counts unread emails in Gmail's Primary tab from the last 7 days, without purchases. Claude's Gmail connector reads one account.
    A second account can write its own count to the Mail tab of the sheet, see extras/second-inbox.gs. */
 const mail = { n: null, n2: null, err: '', at: 0, busy: false };
 async function readMail() {
   if (!mcp || !ready || mail.busy || !S.mails?.some(Boolean)) return; mail.busy = true;
-  if (S.mails[0]) try { mail.n = ((await call('search_threads', { query: 'in:inbox is:unread newer_than:7d', pageSize: 50, view: 'THREAD_VIEW_IDS_ONLY' }, true, 'Gmail')).threads || []).length; mail.err = ''; }
+  if (S.mails[0]) try { mail.n = ((await call('search_threads', { query: 'in:inbox is:unread newer_than:7d category:primary -category:purchases', pageSize: 50, view: 'THREAD_VIEW_IDS_ONLY' }, true, 'Gmail')).threads || []).length; mail.err = ''; }
     catch (e) { mail.n = null; mail.err = e?.code === 'needs_reauth' ? 'Sign in to Gmail again in Claude’s connector settings.' : 'Could not be counted (' + (e?.code || 'error') + ').'; }
   if (S.mails[1] && S.sheet) try { const v = (await call('get_values', { spreadsheetId: S.sheet, range: 'Mail!A2:B2' }, true, GS)).values?.[0], n = parseInt(v?.[0], 10); mail.n2 = n >= 0 && Date.now() - Date.parse(v[1]) < 3600000 ? n : null; } // an old count is not shown
     catch { mail.n2 = null; }

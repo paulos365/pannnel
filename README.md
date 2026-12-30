@@ -19,7 +19,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Related ideas | While sorting, Claude suggests links to earlier ideas. The Notebook shows them on both ideas. |
 | Training plan | Shows a plan inside Training: this week's sessions, a card with the exercises for each one, and a log. It adjusts sets after back pain or poor sleep, offers to repeat a week after two missed sessions, and can pause for illness. |
 | Weekly check-in | Sleep, morning back pain, energy and body weight, once a week. |
-| Email button | Shows how many unread emails came in the last 7 days. It clears once they are read. |
+| Email button | Shows how many unread emails came in the last 7 days in Gmail's Primary tab. Purchases, promotions and social emails don't count. It clears once they are read. |
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
 | Notebook | Sorted ideas, lists, instructions for Claude, and past days. |
