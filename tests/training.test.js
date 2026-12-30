@@ -12,6 +12,13 @@ test('sessions fall on the right day with the right length', () => {
   eq(T.sessions(plan).length, 12); const s = by(plan, '2030-01-29_S'); eq(s.week, 3); eq(s.start, '07:55'); eq(s.end, '08:45');
   const r = by(plan, '2030-02-03_R'); eq(r.cycles, 5); eq(r.end, '10:34');
 });
+test('one calendar week can use other days, also when the table moves', () => {
+  const p = { ...plan, dates: { '2030-01-28': { day: { S: 0, U: null }, at: { S: '12:00' } } } }; eq(by(p, '2030-01-28_S').start, '12:00'); eq(T.sessions(p).length, 11);
+  eq(by({ ...p, shifts: { '2030-01-21': 1 } }, '2030-01-28_S').week, 2);
+});
+test('a strength day without a class or shift is reported, unless that is not known', () => {
+  const p = { ...plan, pair: true }, f = v => T.alone(p, {}, '2030-01-14', () => v).length; eq(f(false), 4); eq(f(null), 0); eq(f(true), 0); eq(T.alone(plan, {}, '2030-01-14', () => false).length, 0);
+});
 test('an easy week halves the sets and rounds up', () => A.deepStrictEqual(T.adjust(plan, by(plan, '2030-01-22_S'), {}, {}).list.map(e => e.sets), [2, 2]));
 test('back pain halves the next session of the same kind only', () => {
   const l = log('2030-01-15', 'S', { pain: 4 }); eq(T.adjust(plan, by(plan, '2030-01-17_U'), l, {}).list[0].sets, 2); eq(T.adjust(plan, by(plan, '2030-01-20_R'), l, {}).cycles, 3);

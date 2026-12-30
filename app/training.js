@@ -21,10 +21,12 @@ const Training = (() => {
   }
   const clock = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   function inWeek(plan, w) {
-    return Object.entries(plan.sessions).map(([id, s]) => {
-      const date = L.add(w.monday, s.day), start = w.at?.[id] || s.at?.[w.block] || s.start, cycles = w.runs?.[id];
+    // plan.dates holds what is different in one calendar week, by its Monday: another day, another time, or a day of null to leave a session out.
+    const own = plan.dates?.[w.monday] || {}, day = (id, s) => own.day && id in own.day ? own.day[id] : s.day;
+    return Object.entries(plan.sessions).filter(([id, s]) => day(id, s) != null).map(([id, s]) => {
+      const date = L.add(w.monday, day(id, s)), start = own.at?.[id] || w.at?.[id] || s.at?.[w.block] || s.start, cycles = w.runs?.[id];
       const mins = s.kind === 'run' ? cycles * (plan.run.on + plan.run.off) / 60 + 2 * (plan.run.easy || 0) : w.mins?.[id] || s.mins[w.block];
-      return { key: date + '_' + id, id, kind: s.kind, title: s.title, date, start, end: clock(Math.min(1439, L.mins(start) + Math.round(mins))), mins, cycles, week: w.n, monday: w.monday, block: w.block, deload: !!w.deload, optional: !!w.optional, light: !!w.light, test: w.test === id };
+      return { key: date + '_' + id, id, kind: s.kind, title: s.title, date, start, end: clock(Math.min(1439, L.mins(start) + Math.round(mins))), mins, cycles, week: w.n, monday: w.monday, block: w.block, deload: !!w.deload, optional: !!w.optional, light: !!w.light, test: w.test === id, fine: !!own.fine?.includes(id) };
     }).filter(s => !(plan.pauses || []).some(p => s.date >= p.a && (!p.b || s.date < p.b))).sort((a, b) => a.date < b.date ? -1 : 1);
   }
   const sessions = plan => weeks(plan).flatMap(w => inWeek(plan, w));
@@ -52,6 +54,9 @@ const Training = (() => {
     const a = last && reps(last.reps), full = a && a.length >= (last.n || e.sets);
     return { last, best, ready: !!(e.jump && full && !last.pain && !last.deload && a.every(n => n >= e.hi)), low: !!(e.jump && a && a.some(n => n < e.lo)) };
   }
+
+  // Strength sessions in the next two weeks on a day with nothing else to travel for. busy says whether a day has a class or a shift, or null if that is not known.
+  const alone = (plan, logs, today, busy) => !plan.pair ? [] : sessions(plan).filter(s => s.kind === 'strength' && !s.fine && s.date >= today && s.date <= L.add(today, 14) && !logs[s.key]?.done && !logs[s.key]?.skipped && busy(s.date) === false);
 
   const state = (s, logs, today) => { const x = logs[s.key]; return x?.done ? 'done' : x?.skipped || s.date < today ? 'missed' : 'ahead'; };
   // Done and planned per week. Percent looks only at sessions whose day has come. Optional weeks are left out of the total.
@@ -100,6 +105,6 @@ const Training = (() => {
     const all = weeks(open), at = all.filter(w => w.monday <= p.a).pop() || all[0], rows = plan.weeks, i = rows.findIndex(r => r.n === at?.n);
     return { ...open, pauses: [...open.pauses, { a: p.a, b }], shifts: { ...plan.shifts, [b]: rows[Math.max(0, i - 1)].n } };
   }
-  return { weeks, inWeek, sessions, adjust, reps, progress, state, consistency, weight, flags, gate, pause, resume, backPain };
+  return { weeks, inWeek, sessions, adjust, alone, reps, progress, state, consistency, weight, flags, gate, pause, resume, backPain };
 })();
 if (typeof module !== 'undefined') module.exports = Training;

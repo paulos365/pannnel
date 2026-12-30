@@ -376,7 +376,9 @@ document.querySelectorAll('dialog').forEach(d => d.append(xBtn('Close', () => { 
 for (const x in POPS) $(x).append(xBtn('Close', () => { shut(x); $(POPS[x]).focus(); }));
 
 /* ---- start ---- */
-const PV = PlanView({ h, L, D, $, put, guard, show, toast, fmt, DM, today: () => TODAY });
+const PV = PlanView({ h, L, D, $, put, guard, show, toast, fmt, DM, today: () => TODAY,
+  // Is there a class or a shift on this day? Not known while that month has no classes at all, such as when the class calendar has not loaded.
+  busy: d => { const l = Object.values(ALL).filter(b => b.g && !b.allDay), on = b => b.date === d && ['school', 'work'].includes(b.sec); return l.some(on) ? true : l.some(b => b.sec === 'school' && b.date.slice(0, 7) === d.slice(0, 7)) ? false : null; } });
 for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
 $('bMail').append(icon('mail'), h('em', { hidden: true })); $('bMail').onclick = () => { const x = $('mX').hidden; $('mX').hidden = !x; $('bMail').setAttribute('aria-expanded', x); if (x) { $('hX').hidden = true; $('hB').setAttribute('aria-expanded', false); readMail(); } };

@@ -34,11 +34,13 @@ const PlanView = x => {
     const p = plan(); if (!p) return null;
     const t = today(), c = T.consistency(p, D.train, t), m = L.mon(t), ill = (p.pauses || []).find(q => !q.b), now = c.rows.find(w => w.monday === m), w = now || c.rows.find(r => r.monday > m) || c.rows[c.rows.length - 1];
     const count = p.weeks.filter(r => !r.optional).length, wt = T.weight(p, D.checks), asks = (p.questions || []).filter(q => !q.answer), prev = L.add(m, -7), late = c.rows.some(r => r.monday === prev) && !D.checks[prev] && L.dt(t).getUTCDay() === 1;
+    const lone = T.alone(p, D.train, t, x.busy);
     const best = Object.values(Object.fromEntries(Object.values(p.cards).flatMap(b => Object.values(b)).flat().filter(e => e.jump).map(e => [e.k, e]))).map(e => ({ e, r: T.progress(p, e, D.train) })).filter(b => b.r.last);
     return h('div.plan', {}, h('div.r.bt', {}, h('div', {}, h('h3', {}, p.name), h('p', {}, ill ? 'Paused since ' + fmt(ill.a, DM) + '.' : !w ? 'No weeks in this plan.' : `${now ? '' : w.monday > m ? 'Starts ' + fmt(w.monday, DM) + '. ' : 'Finished. '}Week ${w.n}${w.optional ? ', optional' : ` of ${count}`}${w.deload ? ', easy week' : ''}. ${dates(w)}.`)),
         h('div.r', {}, ill ? btn('Start again', () => { const old = plan(), next = T.resume(old, today()); set(next); toast('The plan starts again on ' + fmt(next.pauses[next.pauses.length - 1].b, { weekday: 'long', ...DM }), () => set(old)); }, '.pri') : [now && btn('Weekly check-in', () => show1('week', late ? prev : m), late ? '.pri' : ''), btn('I am ill', () => { const old = plan(); set(T.pause(old, today())); toast('The plan is paused', () => set(old)); })])),
       p.draft && h('p.note', {}, p.draft),
       T.flags(p, D.train, D.checks, t).map(f => h('div.flag.r.bt', { role: 'note' }, h('p', {}, f.text), ACT[f.k] && h('div.r', {}, ACT[f.k](f)))),
+      lone.length > 0 && h('p.flag', {}, `No class or shift found on ${lone.map(s => `${fmt(s.date, { weekday: 'short', ...DM })} (${s.title})`).join(', ')}. Ask Claude to move ${lone.length === 1 ? 'it' : 'them'}, or skip.`),
       asks.map(q => h('div.note.r.bt', {}, h('p', {}, q.text, q.info && h('small', { style: 'display:block' }, q.info)), btn('Answer', () => show1('ask', q.id)))),
       w && !ill && h('div.sess', {}, w.list.map(row)), p.daily && h('p.s', {}, p.daily),
       h('div.stats', {}, [[c.done + ' of ' + c.planned, 'sessions done'], [c.pct == null ? 'None yet' : c.pct + '%', 'kept so far'], ...(wt ? [[n1(wt.now) + ' kg', wt.change == null ? 'body weight' : `${wt.change > 0 ? '+' : ''}${n1(wt.change)} kg since week 1`]] : [])].map(([a, b]) => h('div', {}, h('b', {}, a), h('small', {}, b)))),

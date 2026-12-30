@@ -68,6 +68,8 @@ A training plan is one document, `lists/plan/current`. Without it, Training look
 - `sessions`: by name, with `title`, `kind` (`strength` or `run`), `day` (0 is Monday), `start` and `mins` per block.
 - `cards`: exercises per block and session, with `k`, `name`, `sets`, `lo`, `hi`, `rest`, `alt`, and `jump` for the smallest step up in weight.
 - `run`: seconds running (`on`) and walking (`off`). `gate`, `questions`, `info`: the checks for the next phase, open questions, and reading.
+- `dates`: what is different in one calendar week, by its Monday: `day` (null leaves a session out), `at`, and `fine` for a day that needs no class or shift.
+- `pair`: true warns when a strength session is on a day without a class or a shift.
 - `events`: Google Calendar event ids per session, so a session in the calendar is not shown twice. `shifts` and `pauses` are written by the app.
 
 Session logs are in `lists/train`, and weekly check-ins in `lists/checks`.

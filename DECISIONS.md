@@ -34,3 +34,4 @@
 - **The app adjusts sets by itself, but asks before it moves weeks.** Repeating a week or carrying on is one tap, with an undo.
 - **Back pain halves the next session of the same kind,** strength or run, not only the next one with the same name. That is the careful reading.
 - **What is typed in a session is saved as it is typed,** because a phone locks between sets.
+- **Strength sessions are paired with a class or a shift.** A trip only for the gym is easy to skip, so a session on a day without either gets a warning. Runs can be anywhere.
