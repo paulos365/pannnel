@@ -1,4 +1,4 @@
-# Morning Panel
+# pannnel
 
 A private dashboard to open every morning and run the day from. It is also the place where ideas go, so that Claude can sort them and work from them.
 
@@ -13,14 +13,16 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Today, week and month | Everything together, shown when all sections are closed. It opens on the week. |
 | Google Calendar | Shows events from the calendars you choose. New items can be saved to Google Calendar. |
 | Idea | Saves a thought. Type it, or tap the microphone and speak. |
-| Sort | Claude suggests where each idea goes. You check it, then file it. |
+| Sort | Claude suggests where each idea goes. You check it, then file it or discard it. |
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | Ask | Type a question in the Notebook. Claude answers only from the saved ideas and shows which ones it used. |
 | Related ideas | While sorting, Claude suggests links to earlier ideas. The Notebook shows them on both ideas. |
-| Email button | Shows how many unread emails came in the last 7 days. It clears once they are read. |
+| Email button | Shows how many unread emails came in the last 7 days in Gmail's Primary tab. Purchases, promotions and social emails don't count. It clears once they are read. |
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
 | Notebook | Sorted ideas, lists, instructions for Claude, and past days. |
+| Close | Every open section, window and pop-up has an X at the top right. |
+| Home | One tap closes every open section and the Notebook, and goes back to this week. |
 | Settings | The gear at the top right: background, names, limit, summary email, employers, calendars and holidays. |
 
 ## Never save these in this repo

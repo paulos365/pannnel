@@ -6,6 +6,8 @@ const KINDS = { task: 'Task', list: 'List', idea: 'Idea', instruction: 'Instruct
 const ICON = {
   mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  close: 'M6 6l12 12M18 6L6 18',
+  home: 'M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6',
   gear: 'M12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z',
   school: 'M3 9l9-5 9 5-9 5zM7 11.5V17c3 2.5 7 2.5 10 0v-5.5M21 9v6', work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', projects: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', training: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', life: 'M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 11.500 19 15 12 20z',
   idea: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z', sort: 'M4 6h16M7 12h10M10 18h4', note: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', book: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6' };
@@ -14,6 +16,7 @@ const h = (t, p, ...k) => { const [n, ...c] = t.split('.'), e = document.createE
   for (const [a, v] of Object.entries(p || {})) if (a === 'c') { e.style.setProperty('--c', `var(--${v})`); for (const x of 'tabi') e.style.setProperty('--c' + x, `var(--${v}-${x})`); } else if (a in e && a !== 'list') e[a] = v; else e.setAttribute(a, v);
   e.append(...k.flat().filter(x => x != null && x !== false)); return e; };
 const icon = n => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('class', 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); s.append(p); return h('i', {}, s); };
+const xBtn = (label, f) => h('button.x', { type: 'button', ariaLabel: label, title: 'Close', onclick: f }, icon('close')); // the X at the top right
 const fmt = (s, o) => L.dt(s).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 const DM = { day: 'numeric', month: 'short' }, nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const known = s => SECS[s] || s === 'cal' ? s : 'projects', nm = s => s === 'cal' ? 'Calendar' : S.names?.[s] || SECS[s], names = () => Object.fromEntries(Object.keys(SECS).map(s => [s, nm(s)]));
@@ -79,12 +82,12 @@ const sheetLine = () => { const n = waiting().length; return h('div', {}, h('p.s
   S.sheet && h('div.r', { style: 'margin-top:6px' }, h('a', { href: sheetUrl(), target: '_blank', rel: 'noopener' }, 'Open Second Brain'), n > 0 && !filing && h('button', { type: 'button', onclick: () => { fileSheet(); draw(); if ($('nD').open) nFill(); } }, 'Add them now'))); };
 
 /* ---- Email button ----
-   Only counts unread emails from the last 7 days. Claude's Gmail connector reads one account.
+   Only counts unread emails in Gmail's Primary tab from the last 7 days, without purchases. Claude's Gmail connector reads one account.
    A second account can write its own count to the Mail tab of the sheet, see extras/second-inbox.gs. */
 const mail = { n: null, n2: null, err: '', at: 0, busy: false };
 async function readMail() {
   if (!mcp || !ready || mail.busy || !S.mails?.some(Boolean)) return; mail.busy = true;
-  if (S.mails[0]) try { mail.n = ((await call('search_threads', { query: 'in:inbox is:unread newer_than:7d', pageSize: 50, view: 'THREAD_VIEW_IDS_ONLY' }, true, 'Gmail')).threads || []).length; mail.err = ''; }
+  if (S.mails[0]) try { mail.n = ((await call('search_threads', { query: 'in:inbox is:unread newer_than:7d category:primary -category:purchases', pageSize: 50, view: 'THREAD_VIEW_IDS_ONLY' }, true, 'Gmail')).threads || []).length; mail.err = ''; }
     catch (e) { mail.n = null; mail.err = e?.code === 'needs_reauth' ? 'Sign in to Gmail again in Claude’s connector settings.' : 'Could not be counted (' + (e?.code || 'error') + ').'; }
   if (S.mails[1] && S.sheet) try { const v = (await call('get_values', { spreadsheetId: S.sheet, range: 'Mail!A2:B2' }, true, GS)).values?.[0], n = parseInt(v?.[0], 10); mail.n2 = n >= 0 && Date.now() - Date.parse(v[1]) < 3600000 ? n : null; } // an old count is not shown
     catch { mail.n2 = null; }
@@ -197,7 +200,7 @@ function drawControls() {
 function sectionCard(s) {
   const up = upcoming(s, 7), done = Object.entries(D.tasks).filter(([, t]) => t.done && t.doneOn === TODAY && known(t.sec) === s), byDay = {};
   up.forEach(x => (byDay[x.on] = byDay[x.on] || []).push(x));
-  return h('section.card', { c: s }, h('div.r.bt', {}, h('h2.st', {}, h('i'), nm(s)), h('div.r', {}, h('button', { onclick: () => editTask(null, s) }, 'Add task'), h('button', { onclick: () => editBlock(null, TODAY, s) }, 'Add to schedule'), h('button', { 'data-k': 'x' + s, onclick: () => toggle(s) }, 'Close'))),
+  return h('section.card', { c: s }, h('div.r.bt', {}, h('h2.st', {}, h('i'), nm(s)), h('div.r', {}, h('button', { onclick: () => editTask(null, s) }, 'Add task'), h('button', { onclick: () => editBlock(null, TODAY, s) }, 'Add to schedule'))), xBtn('Close ' + nm(s), () => toggle(s)),
     h('div.two', { style: 'margin-top:14px' }, h('div', {}, h('h3', {}, 'Next 7 days'), up.length ? Object.entries(byDay).map(([d, l]) => h('div.lst', {}, h('small', {}, when(d)), l.map(block))) : h('p.none', {}, 'Nothing scheduled.')),
       h('div', {}, h('h3', {}, 'Tasks'), h('div.lst', {}, openTasks(s).map(task), done.map(task)), !openTasks(s).length && !done.length && h('p.none', {}, 'No tasks yet.'))), s === 'work' && timeLog());
 }
@@ -228,7 +231,7 @@ function notebook() {
   const group = (t, l, none) => (l.length || none) && h('div.ft', {}, h('h3', {}, t), l.length ? l.map(item) : h('p.none', {}, none));
   const lists = {}; of('list').forEach(x => (lists[x[1].list || 'List'] = lists[x[1].list || 'List'] || []).push(x));
   const notes = Object.entries(D.notes).filter(([, n]) => n.at).sort(([a], [b]) => a < b ? 1 : -1).slice(0, 14);
-  return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook'), h('div.r', {}, h('button', { onclick: () => { book = false; draw(); } }, 'Close'))),
+  return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook')), xBtn('Close Notebook', () => { book = false; draw(); }),
     h('div.ft', {}, askBox), h('div.ft', {}, sheetLine()), group('Waiting to be sorted', unsorted(), 'Nothing waiting. Tap Idea to add one.'), group('Ideas', of('idea')), Object.entries(lists).map(([n, l]) => group('List: ' + n, l)), group('Instructions for Claude', of('instruction')),
     notes.length > 0 && h('div.ft', {}, h('h3', {}, 'Past days'), notes.map(([d, n]) => h('div.it', {}, h('p', {}, h('b', {}, fmt(d, { weekday: 'short', ...DM })), `: ${(n.done || []).length} done, ${(n.carried || []).length} moved`), n.text && h('p', {}, n.text)))));
 }
@@ -255,6 +258,11 @@ function timeLog() { const t = L.logged(D.log, TODAY), l = entries();
     l.length ? h('div.lst', {}, l.slice(0, 10).map(([id, x]) => h('button.blk', { c: 'work', onclick: () => editLog(id) }, h('span', {}, `${when(x.date)}, ${dur(x.mins)}`), x.what || 'No note'))) : h('p.none', {}, 'No time logged yet.')); }
 const cell = t => '"' + String(t).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"';
 const saveLog = () => dl.save({ filename: 'time-log.csv', data: ['date,minutes,note', ...entries().reverse().map(([, x]) => [x.date, x.mins, cell(x.what || '')].join(','))].join('\n') }).catch(() => {});
+const POPS = { hX: 'hB', mX: 'bMail' }, shut = x => { $(x).hidden = true; $(POPS[x]).setAttribute('aria-expanded', false); }; // the small pop-ups and their buttons
+// Home closes every open section, the Notebook and the small pop-ups, and goes back to this week.
+$('bHome').onclick = () => { open.clear(); book = false; mode = 'week'; day = TODAY; monday = L.mon(TODAY); month = TODAY.slice(0, 7);
+  for (const x in POPS) shut(x);
+  draw(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 const toggle = s => { open.has(s) ? open.delete(s) : open.add(s); draw(); };
 
 /* ---- dialogs ---- */
@@ -293,12 +301,15 @@ $('iF').onsubmit = async e => { e.preventDefault(); await hush(); const text = $
 
 /* Sort: Claude suggests, you check, then it files. Without Claude you can choose by hand. */
 const pick = (o, v) => h('select', {}, Object.entries(o).map(([k, t]) => h('option', { value: k, selected: k === v }, t)));
-function drawSort() { $('sL').replaceChildren(...rows.map(r => { const k = pick(KINDS, r.kind), s = pick(names(), r.sec), t = h('input', { value: r.title, maxLength: 200 }), l = h('input', { value: r.list, maxLength: 60, placeholder: 'For example Shopping' }), u = h('input', { type: 'date', value: r.due }), p = h('input', { value: r.topic, maxLength: 60, placeholder: 'For example Stickers' });
+// Discard deletes an idea that was not filed yet. The line stays with Undo until the window closes, because the usual Undo message would be hidden behind it.
+const discard = r => { r.gone = D.ideas[r.id]; put('ideas', r.id, null); drawSort(); $('u-' + r.id)?.focus(); };
+const undoDiscard = r => { put('ideas', r.id, r.gone); r.gone = null; drawSort(); };
+function drawSort() { $('sL').replaceChildren(...rows.map(r => { if (r.gone) return h('div.it.r.bt', {}, h('p.s', { style: 'flex:1 1 0' }, 'Discarded: ' + r.title), h('button', { type: 'button', id: 'u-' + r.id, onclick: () => undoDiscard(r) }, 'Undo')); const k = pick(KINDS, r.kind), s = pick(names(), r.sec), t = h('input', { value: r.title, maxLength: 200 }), l = h('input', { value: r.list, maxLength: 60, placeholder: 'For example Shopping' }), u = h('input', { type: 'date', value: r.due }), p = h('input', { value: r.topic, maxLength: 60, placeholder: 'For example Stickers' });
   const lab = (n, e) => h('label', {}, n, e), ll = lab('List name', l), ul = lab('Due (optional)', u), pl = lab('Topic (optional)', p), sync = () => { Object.assign(r, { kind: k.value, sec: s.value, title: t.value.trim(), list: l.value.trim(), due: u.value, topic: p.value.trim() }); ll.hidden = r.kind !== 'list'; pl.hidden = !ll.hidden; ul.hidden = r.kind !== 'task'; };
-  [k, s, t, l, u, p].forEach(x => x.addEventListener('input', sync)); sync(); const rl = r.links.length > 0 && h('div', {}, h('label', {}, 'Related ideas. Untick what does not fit.'), r.links.map(k => h('label.ck', {}, h('input', { type: 'checkbox', checked: !r.off.includes(k), onchange: e => { r.off = e.target.checked ? r.off.filter(x => x !== k) : [...r.off, k]; } }), label(k)))); return h('div.it', {}, h('p', {}, r.text), lab('Short name', t), h('div.g2', {}, lab('File as', k), lab('Section', s)), ll, pl, ul, rl); })); $('sOk').hidden = !rows.length; }
+  [k, s, t, l, u, p].forEach(x => x.addEventListener('input', sync)); sync(); const rl = r.links.length > 0 && h('div', {}, h('label', {}, 'Related ideas. Untick what does not fit.'), r.links.map(k => h('label.ck', {}, h('input', { type: 'checkbox', checked: !r.off.includes(k), onchange: e => { r.off = e.target.checked ? r.off.filter(x => x !== k) : [...r.off, k]; } }), label(k)))); return h('div.it', {}, h('div.r.bt', { style: 'flex-wrap:nowrap;align-items:flex-start' }, h('p', { style: 'min-width:0' }, r.text), D.ideas[r.id] && !D.ideas[r.id].kind && h('button.bad', { type: 'button', style: 'flex:none', ariaLabel: 'Discard ' + r.title, onclick: guard(() => discard(r)) }, 'Discard')), lab('Short name', t), h('div.g2', {}, lab('File as', k), lab('Section', s)), ll, pl, ul, rl); })); const left = rows.some(r => !r.gone); $('sOk').hidden = !left; $('sX').textContent = !toNote ? 'Close' : left || !rows.length ? 'Not now' : 'Continue'; }
 const openSort = guard(async (list, hand) => { ask?.abort(); ask = null;
   rows = list.slice(0, 25).map(([id, i]) => ({ id, text: i.text, title: i.title || i.text.split('\n')[0].slice(0, 200), kind: i.kind || 'idea', sec: known(i.sec), list: i.list || '', topic: i.topic || '', due: '', links: related(id), off: [] }));
-  $('sH').textContent = hand ? 'File this idea' : toNote ? 'End day: check your ideas first' : 'Sort ideas'; $('sX').textContent = toNote ? 'Not now' : 'Close'; $('sM').textContent = rows.length ? 'Choose where each one goes.' : 'Nothing to sort. Tap Idea to add one.'; drawSort(); show('sD');
+  $('sH').textContent = hand ? 'File this idea' : toNote ? 'End day: check your ideas first' : 'Sort ideas'; $('sM').textContent = rows.length ? 'Choose where each one goes.' : 'Nothing to sort. Tap Idea to add one.'; drawSort(); show('sD');
   if (hand || !rows.length) return; if (!sample) { $('sM').textContent = 'Claude cannot sort in this view. Choose where each one goes.'; return; }
   const me = ask = new AbortController(); $('sM').textContent = 'Claude is reading your ideas…'; $('sOk').hidden = true; $('sL').replaceChildren();
   try { const a = await sample.json(`You file short personal notes for a student. Today is ${TODAY} (${fmt(TODAY, { weekday: 'long' })}).
@@ -321,7 +332,7 @@ $('sF').onsubmit = e => { e.preventDefault(); for (const r of rows) { const i = 
     if (r.kind === 'task') put('tasks', 't-' + r.id, { title, sec: r.sec, due: r.due || null, done: false, at: Date.now(), ...(i.sample && { sample: true }) });
     put('ideas', r.id, { ...i, kind: r.kind, title, sec: r.sec, list: r.kind === 'list' ? r.list || 'List' : null, topic: r.kind === 'list' ? null : r.topic || null, links: r.links.filter(k => !r.off.includes(k)), filed: i.filed || TODAY, sheet: null });
     for (const k of r.off) if (D.ideas[k]?.links?.includes(r.id)) put('ideas', k, { ...D.ideas[k], links: D.ideas[k].links.filter(x => x !== r.id) }); }
-  const t = rows.length === 1 ? 'Filed' : rows.length + ' ideas filed', send = S.sheet && waiting().length > 0, p = send && fileSheet(); toast(t); $('sD').close();
+  const c = rows.filter(r => !r.gone).length, t = c === 1 ? 'Filed' : c + ' ideas filed', send = S.sheet && waiting().length > 0, p = send && fileSheet(); toast(t); $('sD').close();
   if (send) p.then(ok => toast(ok ? t + ' and added to your Second Brain' : t + ' in the panel. ' + sheetErr)); };
 
 /* End of day */
@@ -361,12 +372,15 @@ $('oC').onclick = () => { const l = Object.values(ALL).filter(b => L.paid(b) && 
   dl.save({ filename: 'work-log.csv', data: out.join('\n') }).catch(() => {}); };
 $('mB').onclick = guard(async () => { const b = $('mB'); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Tap again to clear it'; return; } b.disabled = true; const r = []; for (const c in D) for (const [id, x] of Object.entries(D[c])) if (x.sample) r.push(await put(c, id, null)); b.disabled = false; b.textContent = 'Clear sample data'; delete b.dataset.s; if (r.every(Boolean)) toast('Sample data cleared'); });
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
+// The X in a window does the same as its Close or Cancel. When End day is checking ideas first, it leaves End day, unless you came from the End day window.
+document.querySelectorAll('dialog').forEach(d => d.append(xBtn('Close', () => { if (d.id === 'sD' && !kept) toNote = false; d.close(); })));
+for (const x in POPS) $(x).append(xBtn('Close', () => { shut(x); $(POPS[x]).focus(); }));
 
 /* ---- start ---- */
 for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
 $('bMail').append(icon('mail'), h('em', { hidden: true })); $('bMail').onclick = () => { const x = $('mX').hidden; $('mX').hidden = !x; $('bMail').setAttribute('aria-expanded', x); if (x) { $('hX').hidden = true; $('hB').setAttribute('aria-expanded', false); readMail(); } };
-$('bSet').append(icon('gear')); $('bSet').onclick = () => { oFill(); show('oD'); };
+$('bHome').append(icon('home')); $('bSet').append(icon('gear')); $('bSet').onclick = () => { oFill(); show('oD'); };
 ['iT', 'nT'].forEach(i => addMic($(i))); addMic(askIn); micShow(); for (const i of ['iD', 'nD']) $(i).addEventListener('close', hush);
 $('bBook').onclick = () => { book = !book; draw(); };
 draw();

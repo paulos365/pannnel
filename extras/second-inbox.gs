@@ -3,7 +3,7 @@
    writes a number to a hidden "Mail" tab of the Second Brain sheet. It never reads or saves what an email says.
    Setup: open the sheet with the second Gmail account, choose Extensions > Apps Script, paste this, and run "start" once. */
 function count() {
-  const n = GmailApp.search('in:inbox is:unread newer_than:7d', 0, 50).length;
+  const n = GmailApp.search('in:inbox is:unread newer_than:7d category:primary -category:purchases', 0, 50).length;
   const file = SpreadsheetApp.getActive();
   let tab = file.getSheetByName('Mail');
   if (!tab) { tab = file.insertSheet('Mail'); tab.hideSheet(); }

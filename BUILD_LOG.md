@@ -56,6 +56,15 @@ Working in the test browser: the work-hours button, employers, section settings,
 
 - Added a microphone button to the idea box, the question box and the end-of-day line. Tested with a stand-in for the microphone.
 
+- Added a home button that closes everything open and goes back to this week.
+
+## 2026-12-30
+
+- Renamed the panel to pannnel, the same as this repo.
+- Added an X at the top right of every section, window and pop-up.
+- The email button now counts only Gmail's Primary tab, without purchases.
+- Added Discard, with Undo, to each idea while sorting.
+
 ### Next
 
 - The owner tries the new look on a laptop, a phone and a tablet.
