@@ -22,7 +22,7 @@ const DM = { day: 'numeric', month: 'short' }, nid = p => p + Date.now().toStrin
 const known = s => SECS[s] || s === 'cal' ? s : 'projects', nm = s => s === 'cal' ? 'Calendar' : S.names?.[s] || SECS[s], names = () => Object.fromEntries(Object.keys(SECS).map(s => [s, nm(s)]));
 
 let TODAY = L.today(), monday = L.mon(TODAY), month = TODAY.slice(0, 7), mode = 'week', day = TODAY, book = false, ready = false, live = false;
-const open = new Set(), D = { blocks: {}, tasks: {}, ideas: {}, notes: {}, log: {}, tags: {} }, cols = {}, chain = {}, seen = {};
+const open = new Set(), D = { blocks: {}, tasks: {}, ideas: {}, notes: {}, log: {}, tags: {}, plan: {}, train: {}, checks: {} }, cols = {}, chain = {}, seen = {};
 let S = {}, sdoc = null, sample = null, mcp = null, dl = null, ed = {}, rows = [], ask = null;
 
 /* ---- saving ---- */
@@ -42,7 +42,9 @@ const GC = 'Google Calendar', cal = { list: [], ev: {}, at: 0, err: '', busy: 0 
 let ALL = {};
 const calSec = c => S.cals?.[c.id] || (/#holiday@/.test(c.id) ? 'off' : 'cal');
 function merge() { ALL = { ...D.blocks }; for (const c of cal.list) { const sec = calSec(c); if (sec === 'off') continue;
-    for (const evs of Object.values(cal.ev[c.id] || {})) for (const e of evs) L.fromEvent(e, D.tags[e.recurringEventId || e.id]?.sec || sec, D.tags[e.recurringEventId || e.id]?.unpaid).forEach((b, i) => { const own = S.calEmp?.[c.id] || ''; ALL[`g:${c.id}:${e.id}:${i}`] = { ...b, calEmp: own, emp: D.tags[e.recurringEventId || e.id]?.emp ?? own }; }); } }
+    for (const evs of Object.values(cal.ev[c.id] || {})) for (const e of evs) L.fromEvent(e, D.tags[e.recurringEventId || e.id]?.sec || sec, D.tags[e.recurringEventId || e.id]?.unpaid).forEach((b, i) => { const own = S.calEmp?.[c.id] || ''; ALL[`g:${c.id}:${e.id}:${i}`] = { ...b, calEmp: own, emp: D.tags[e.recurringEventId || e.id]?.emp ?? own }; }); }
+  // Training sessions wait for the calendar, so one that is already there does not flash up twice.
+  PV.merge(ALL, d => !!mcp && (!cal.list.length || cal.list.some(c => calSec(c) !== 'off' && !cal.ev[c.id]?.[d.slice(0, 7)]))); }
 async function call(tool, input, fresh, server = GC) { const r = await mcp.callTool(server, tool, input, fresh ? { cache: { refresh: true } } : undefined), p = r.payload; return typeof p === 'string' ? JSON.parse(p) : p || {}; }
 const calErr = e => ({ needs_reauth: 'Sign in to Google Calendar again in Claude’s connector settings.', server_not_connected: 'Google Calendar is not connected to Claude.', not_granted: 'The panel does not have permission to read Google Calendar.' })[e?.code] || 'Google Calendar could not be read (' + (e?.code || 'error') + ').';
 const months = () => { const s = new Set([TODAY, L.add(TODAY, 7), L.mon(TODAY), L.add(L.mon(TODAY), 6), monday, L.add(monday, 6), day].map(d => d.slice(0, 7))); s.add(month); return [...s]; };
@@ -168,7 +170,7 @@ const unsorted = () => Object.entries(D.ideas).filter(([, i]) => !i.kind).sort((
 const upcoming = (s, n) => { const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), out = []; for (let i = 0; i < n; i++) for (const x of L.segs(ALL, L.add(TODAY, i))) if (!x.late && (!s || known(x.b.sec) === s) && (i || x.e > m || x.b.allDay)) out.push({ ...x, on: L.add(TODAY, i) }); return out; };
 const when = d => d === TODAY ? 'today' : d === L.add(TODAY, 1) ? 'tomorrow' : fmt(d, { weekday: 'short', ...DM });
 const span = x => x.b.allDay ? 'All day' : x.late ? 'until ' + x.b.end : x.b.point ? x.b.start : x.b.start + ' to ' + x.b.end;
-const block = x => h('button.blk' + (pulse && x.id === pulse.id && x.day === pulse.day && Date.now() - pulse.at < 5200 ? '.nx' : ''), { style: `--h:${Math.min(8, Math.max(0, x.e - x.s) / 60)};--w:${pulse ? pulse.at + 1000 - Date.now() : 0}ms`, c: known(x.b.sec), onclick: () => x.b.g ? openEvent(x.b) : editBlock(x.id, x.day) }, h('span', {}, span(x)), x.b.title);
+const block = x => h('button.blk' + (x.b.only ? '.dr' : '') + (pulse && x.id === pulse.id && x.day === pulse.day && Date.now() - pulse.at < 5200 ? '.nx' : ''), { style: `--h:${Math.min(8, Math.max(0, x.e - x.s) / 60)};--w:${pulse ? pulse.at + 1000 - Date.now() : 0}ms`, c: known(x.b.sec), onclick: () => x.b.plan ? PV.session(x.b.plan) : x.b.g ? openEvent(x.b) : editBlock(x.id, x.day) }, h('span', {}, span(x)), (x.b.plan ? PV.mark(x.b.plan) : '') + x.b.title);
 const task = ([id, t]) => h('div.tk', { c: known(t.sec) }, h('input', { type: 'checkbox', checked: !!t.done, ariaLabel: 'Done: ' + t.title, 'data-k': 'c' + id, onchange: guard(e => put('tasks', id, { ...t, done: e.target.checked, doneOn: e.target.checked ? TODAY : null })) }),
   h('button', { 'data-k': 't' + id, onclick: () => editTask(id) }, t.title, t.due && h('small' + (!t.done && t.due < TODAY ? '.late' : ''), {}, (!t.done && t.due < TODAY ? 'Late, was due ' : 'Due ') + when(t.due))));
 const level = { ok: 'var(--ok)', near: 'var(--near)', over: 'var(--over)' };
@@ -198,11 +200,11 @@ function drawControls() {
   const q = unsorted().length; $('bSort').querySelector('em').textContent = q ? `Sort (${q})` : 'Sort'; lit();
 }
 function sectionCard(s) {
-  const up = upcoming(s, 7), done = Object.entries(D.tasks).filter(([, t]) => t.done && t.doneOn === TODAY && known(t.sec) === s), byDay = {};
+  const pc = s === 'training' && PV.card(), up = upcoming(s, 7).filter(x => !pc || !x.b.plan), done = Object.entries(D.tasks).filter(([, t]) => t.done && t.doneOn === TODAY && known(t.sec) === s), byDay = {};
   up.forEach(x => (byDay[x.on] = byDay[x.on] || []).push(x));
   return h('section.card', { c: s }, h('div.r.bt', {}, h('h2.st', {}, h('i'), nm(s)), h('div.r', {}, h('button', { onclick: () => editTask(null, s) }, 'Add task'), h('button', { onclick: () => editBlock(null, TODAY, s) }, 'Add to schedule'))), xBtn('Close ' + nm(s), () => toggle(s)),
-    h('div.two', { style: 'margin-top:14px' }, h('div', {}, h('h3', {}, 'Next 7 days'), up.length ? Object.entries(byDay).map(([d, l]) => h('div.lst', {}, h('small', {}, when(d)), l.map(block))) : h('p.none', {}, 'Nothing scheduled.')),
-      h('div', {}, h('h3', {}, 'Tasks'), h('div.lst', {}, openTasks(s).map(task), done.map(task)), !openTasks(s).length && !done.length && h('p.none', {}, 'No tasks yet.'))), s === 'work' && timeLog());
+    h('div.two', { style: 'margin-top:14px' }, h('div', {}, h('h3', {}, pc ? 'Also in the next 7 days' : 'Next 7 days'), up.length ? Object.entries(byDay).map(([d, l]) => h('div.lst', {}, h('small', {}, when(d)), l.map(block))) : h('p.none', {}, pc ? 'Only the training plan below.' : 'Nothing scheduled.')),
+      h('div', {}, h('h3', {}, 'Tasks'), h('div.lst', {}, openTasks(s).map(task), done.map(task)), !openTasks(s).length && !done.length && h('p.none', {}, 'No tasks yet.'))), s === 'work' && timeLog(), pc);
 }
 const doneOn = d => Object.entries(D.tasks).filter(([, x]) => x.done && x.doneOn === d);
 const dayTasks = d => Object.entries(D.tasks).filter(([, x]) => !x.done && x.due && (d === TODAY ? x.due <= d : d > TODAY && x.due === d));
@@ -241,7 +243,7 @@ function draw() {
   if (ready) paintBg();
   if (micOn?.field === askIn && !book) hush();
   drawControls(); drawMail();
-  const plan = !book && !open.size && mode !== 'today', todo = plan ? [...dayTasks(TODAY), ...doneOn(TODAY)] : []; $('todo').hidden = !todo.length; $('dL').replaceChildren(...todo.map(task));
+  const plan = !book && !open.size && mode !== 'today', todo = plan ? [...dayTasks(TODAY), ...doneOn(TODAY)] : []; const chip = plan && PV.chip(); $('todo').hidden = !todo.length && !chip; $('dL').replaceChildren(...[chip, ...todo.map(task)].filter(Boolean));
   const view = [ready, book, [...open], mode, monday, month, day].join(), moved = view !== seenView; seenView = view; // cards slide in only when the view changes
   $('view').replaceChildren(h('div.stack' + (moved ? '.in' : ''), {}, book && notebook(), open.size ? Object.keys(SECS).filter(s => open.has(s)).map(sectionCard) : !book && overview()));
   need();
@@ -374,6 +376,7 @@ document.querySelectorAll('dialog').forEach(d => d.append(xBtn('Close', () => { 
 for (const x in POPS) $(x).append(xBtn('Close', () => { shut(x); $(POPS[x]).focus(); }));
 
 /* ---- start ---- */
+const PV = PlanView({ h, L, D, $, put, guard, show, toast, fmt, DM, today: () => TODAY });
 for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
 for (const [b, i, t] of [['bIdea', 'idea', 'Idea'], ['bSort', 'sort', 'Sort'], ['bNote', 'note', 'End day'], ['bBook', 'book', 'Notebook']]) $(b).append(icon(i), h('em', {}, t));
 $('bMail').append(icon('mail'), h('em', { hidden: true })); $('bMail').onclick = () => { const x = $('mX').hidden; $('mX').hidden = !x; $('bMail').setAttribute('aria-expanded', x); if (x) { $('hX').hidden = true; $('hB').setAttribute('aria-expanded', false); readMail(); } };
@@ -384,9 +387,9 @@ draw();
 setInterval(() => { const t = L.today(); if (t !== TODAY) { if (monday === L.mon(TODAY)) monday = L.mon(t); if (month === TODAY.slice(0, 7)) month = t.slice(0, 7); if (day === TODAY) day = t; TODAY = t; draw(); } else drawControls(); }, 60000);
 // A new version of the panel reloads the page. This keeps what you were typing.
 const FIELDS = ['tT', 'tS', 'tU', 'bT', 'bS', 'bDt', 'bA', 'bE', 'bU', 'bW', 'iT', 'nT', 'nE', 'gW', 'gDt', 'gH', 'gM'];
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: FIELDS.map(i => $(i).value), d: ['tD', 'bD', 'iD', 'nD', 'gD'].find(i => $(i).open), ed, open: [...open], book, mode, monday, month, day, q: askIn.value }));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ v: FIELDS.map(i => $(i).value), d: ['tD', 'bD', 'iD', 'nD', 'gD'].find(i => $(i).open), ed, open: [...open], book, mode, monday, month, day, q: askIn.value, p: PV.now() }));
 let back = null; const restore = s => { if (!s?.v) return; back = s; (s.open || []).forEach(x => open.add(x)); ({ book, mode, monday, month } = s); day = s.day || TODAY; askIn.value = s.q || ''; draw(); if (ready) reopen(); };
-const reopen = () => { const s = back; back = null; if (!s) return; FIELDS.forEach((i, n) => $(i).value = s.v[n]); ed = s.ed || {}; if (s.d === 'tD') { $('tH').textContent = ed.id ? 'Edit task' : 'New task'; $('tX').hidden = !ed.id; } if (s.d === 'bD') { $('bH').textContent = ed.id ? 'Edit schedule item' : 'Add to schedule'; empPick('b', s.v[FIELDS.indexOf('bW')] || ''); bButtons(); } if (s.d === 'nD') nFill(); if (s.d === 'gD') { $('gT').textContent = ed.id ? 'Edit time' : 'Add time'; gButton(); } if (s.d) show(s.d); };
+const reopen = () => { const s = back; back = null; if (!s) return; FIELDS.forEach((i, n) => $(i).value = s.v[n]); ed = s.ed || {}; if (s.d === 'tD') { $('tH').textContent = ed.id ? 'Edit task' : 'New task'; $('tX').hidden = !ed.id; } if (s.d === 'bD') { $('bH').textContent = ed.id ? 'Edit schedule item' : 'Add to schedule'; empPick('b', s.v[FIELDS.indexOf('bW')] || ''); bButtons(); } if (s.d === 'nD') nFill(); if (s.d === 'gD') { $('gT').textContent = ed.id ? 'Edit time' : 'Add time'; gButton(); } if (s.d) show(s.d); if (s.p) PV.open(s.p.t, s.p.id); };
 if (hot?.ready) hot.ready(restore); else restore(hot?.data);
 
 setTimeout(() => { if (!document.documentElement.dataset.bg) paintBg(); }, 2500); // still show a picture when the saved choice is slow to arrive

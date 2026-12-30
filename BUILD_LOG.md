@@ -62,6 +62,7 @@ Working in the test browser: the work-hours button, employers, section settings,
 
 - Renamed the panel to pannnel, the same as this repo.
 - Added an X at the top right of every section, window and pop-up.
+- Added a training plan to the Training section, with session cards, logging, a weekly check-in and the plan's own rules. Tested with made-up calendar data on laptop, tablet and phone sizes.
 
 ### Next
 

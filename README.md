@@ -17,6 +17,8 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | Ask | Type a question in the Notebook. Claude answers only from the saved ideas and shows which ones it used. |
 | Related ideas | While sorting, Claude suggests links to earlier ideas. The Notebook shows them on both ideas. |
+| Training plan | Shows a plan inside Training: this week's sessions, a card with the exercises for each one, and a log. It adjusts sets after back pain or poor sleep, offers to repeat a week after two missed sessions, and can pause for illness. |
+| Weekly check-in | Sleep, morning back pain, energy and body weight, once a week. |
 | Email button | Shows how many unread emails came in the last 7 days. It clears once they are read. |
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
@@ -30,6 +32,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 This repo is public.
 
 - The real schedule, work hours, tasks or ideas
+- The real training plan, training logs or anything about health
 - Names of employers, schools, clients or partners
 - Email addresses, and the links to the panel and the sheet
 - Passwords, keys, ID numbers, bank or card details
@@ -42,9 +45,11 @@ They live only in the panel's own private storage, and filed ideas also in the o
 - `app/styles.css`: the look. Colours are at the top.
 - `app/bg/`: the background pictures, one wide and one tall version of each
 - `app/logic.js`: date and work-hour rules
+- `app/training.js`: rules for a training plan
+- `app/plan-view.js`: the plan in the Training section and its window
 - `app/app.js`: buttons, saving and drawing
 - `extras/second-inbox.gs`: optional script that counts emails in a second Gmail account
-- `tests/logic.test.js`: checks for the work-hour rules
+- `tests/`: checks for the work-hour and training rules
 - `DECISIONS.md`: what was chosen, and why
 - `BUILD_LOG.md`: what was done, by date
 
@@ -57,4 +62,14 @@ Each person's data is under `data/users/<id>/`: `settings`, and `lists/blocks`, 
 
 To add a background, put `<name>-wide.svg` and `<name>-tall.svg` in `app/bg/`, add the name to `BGS` in `app/app.js`, and add its picture and tint in `app/styles.css`.
 
-Run the checks with `TZ=Europe/Paris node --test tests/logic.test.js`.
+A training plan is one document, `lists/plan/current`. Without it, Training looks as before. Its main fields:
+
+- `start`: the first Monday. `weeks`: the table, one row per week with `n`, `block`, `runs` (cycles per run), and optionally `deload`, `optional`, `light`, `test`.
+- `sessions`: by name, with `title`, `kind` (`strength` or `run`), `day` (0 is Monday), `start` and `mins` per block.
+- `cards`: exercises per block and session, with `k`, `name`, `sets`, `lo`, `hi`, `rest`, `alt`, and `jump` for the smallest step up in weight.
+- `run`: seconds running (`on`) and walking (`off`). `gate`, `questions`, `info`: the checks for the next phase, open questions, and reading.
+- `events`: Google Calendar event ids per session, so a session in the calendar is not shown twice. `shifts` and `pauses` are written by the app.
+
+Session logs are in `lists/train`, and weekly check-ins in `lists/checks`.
+
+Run the checks with `TZ=Europe/Paris node --test tests/*.test.js`.
