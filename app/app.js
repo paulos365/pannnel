@@ -6,6 +6,7 @@ const KINDS = { task: 'Task', list: 'List', idea: 'Idea', instruction: 'Instruct
 const ICON = {
   mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  close: 'M6 6l12 12M18 6L6 18',
   home: 'M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6',
   gear: 'M12 8.800a3.200 3.200 0 1 0 0 6.400 3.200 3.200 0 0 0 0-6.400zM10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z',
   school: 'M3 9l9-5 9 5-9 5zM7 11.5V17c3 2.5 7 2.5 10 0v-5.5M21 9v6', work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16', projects: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', training: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10', life: 'M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 11.500 19 15 12 20z',
@@ -15,6 +16,7 @@ const h = (t, p, ...k) => { const [n, ...c] = t.split('.'), e = document.createE
   for (const [a, v] of Object.entries(p || {})) if (a === 'c') { e.style.setProperty('--c', `var(--${v})`); for (const x of 'tabi') e.style.setProperty('--c' + x, `var(--${v}-${x})`); } else if (a in e && a !== 'list') e[a] = v; else e.setAttribute(a, v);
   e.append(...k.flat().filter(x => x != null && x !== false)); return e; };
 const icon = n => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('class', 'i'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[n]); s.append(p); return h('i', {}, s); };
+const xBtn = (label, f) => h('button.x', { type: 'button', ariaLabel: label, title: 'Close', onclick: f }, icon('close')); // the X at the top right
 const fmt = (s, o) => L.dt(s).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 const DM = { day: 'numeric', month: 'short' }, nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const known = s => SECS[s] || s === 'cal' ? s : 'projects', nm = s => s === 'cal' ? 'Calendar' : S.names?.[s] || SECS[s], names = () => Object.fromEntries(Object.keys(SECS).map(s => [s, nm(s)]));
@@ -198,7 +200,7 @@ function drawControls() {
 function sectionCard(s) {
   const up = upcoming(s, 7), done = Object.entries(D.tasks).filter(([, t]) => t.done && t.doneOn === TODAY && known(t.sec) === s), byDay = {};
   up.forEach(x => (byDay[x.on] = byDay[x.on] || []).push(x));
-  return h('section.card', { c: s }, h('div.r.bt', {}, h('h2.st', {}, h('i'), nm(s)), h('div.r', {}, h('button', { onclick: () => editTask(null, s) }, 'Add task'), h('button', { onclick: () => editBlock(null, TODAY, s) }, 'Add to schedule'), h('button', { 'data-k': 'x' + s, onclick: () => toggle(s) }, 'Close'))),
+  return h('section.card', { c: s }, h('div.r.bt', {}, h('h2.st', {}, h('i'), nm(s)), h('div.r', {}, h('button', { onclick: () => editTask(null, s) }, 'Add task'), h('button', { onclick: () => editBlock(null, TODAY, s) }, 'Add to schedule'))), xBtn('Close ' + nm(s), () => toggle(s)),
     h('div.two', { style: 'margin-top:14px' }, h('div', {}, h('h3', {}, 'Next 7 days'), up.length ? Object.entries(byDay).map(([d, l]) => h('div.lst', {}, h('small', {}, when(d)), l.map(block))) : h('p.none', {}, 'Nothing scheduled.')),
       h('div', {}, h('h3', {}, 'Tasks'), h('div.lst', {}, openTasks(s).map(task), done.map(task)), !openTasks(s).length && !done.length && h('p.none', {}, 'No tasks yet.'))), s === 'work' && timeLog());
 }
@@ -229,7 +231,7 @@ function notebook() {
   const group = (t, l, none) => (l.length || none) && h('div.ft', {}, h('h3', {}, t), l.length ? l.map(item) : h('p.none', {}, none));
   const lists = {}; of('list').forEach(x => (lists[x[1].list || 'List'] = lists[x[1].list || 'List'] || []).push(x));
   const notes = Object.entries(D.notes).filter(([, n]) => n.at).sort(([a], [b]) => a < b ? 1 : -1).slice(0, 14);
-  return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook'), h('div.r', {}, h('button', { onclick: () => { book = false; draw(); } }, 'Close'))),
+  return h('section.card', {}, h('div.r.bt', {}, h('h2', {}, 'Notebook')), xBtn('Close Notebook', () => { book = false; draw(); }),
     h('div.ft', {}, askBox), h('div.ft', {}, sheetLine()), group('Waiting to be sorted', unsorted(), 'Nothing waiting. Tap Idea to add one.'), group('Ideas', of('idea')), Object.entries(lists).map(([n, l]) => group('List: ' + n, l)), group('Instructions for Claude', of('instruction')),
     notes.length > 0 && h('div.ft', {}, h('h3', {}, 'Past days'), notes.map(([d, n]) => h('div.it', {}, h('p', {}, h('b', {}, fmt(d, { weekday: 'short', ...DM })), `: ${(n.done || []).length} done, ${(n.carried || []).length} moved`), n.text && h('p', {}, n.text)))));
 }
@@ -256,9 +258,10 @@ function timeLog() { const t = L.logged(D.log, TODAY), l = entries();
     l.length ? h('div.lst', {}, l.slice(0, 10).map(([id, x]) => h('button.blk', { c: 'work', onclick: () => editLog(id) }, h('span', {}, `${when(x.date)}, ${dur(x.mins)}`), x.what || 'No note'))) : h('p.none', {}, 'No time logged yet.')); }
 const cell = t => '"' + String(t).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"';
 const saveLog = () => dl.save({ filename: 'time-log.csv', data: ['date,minutes,note', ...entries().reverse().map(([, x]) => [x.date, x.mins, cell(x.what || '')].join(','))].join('\n') }).catch(() => {});
+const POPS = { hX: 'hB', mX: 'bMail' }, shut = x => { $(x).hidden = true; $(POPS[x]).setAttribute('aria-expanded', false); }; // the small pop-ups and their buttons
 // Home closes every open section, the Notebook and the small pop-ups, and goes back to this week.
 $('bHome').onclick = () => { open.clear(); book = false; mode = 'week'; day = TODAY; monday = L.mon(TODAY); month = TODAY.slice(0, 7);
-  for (const [x, b] of [['hX', 'hB'], ['mX', 'bMail']]) { $(x).hidden = true; $(b).setAttribute('aria-expanded', false); }
+  for (const x in POPS) shut(x);
   draw(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 const toggle = s => { open.has(s) ? open.delete(s) : open.add(s); draw(); };
 
@@ -366,6 +369,9 @@ $('oC').onclick = () => { const l = Object.values(ALL).filter(b => L.paid(b) && 
   dl.save({ filename: 'work-log.csv', data: out.join('\n') }).catch(() => {}); };
 $('mB').onclick = guard(async () => { const b = $('mB'); if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Tap again to clear it'; return; } b.disabled = true; const r = []; for (const c in D) for (const [id, x] of Object.entries(D[c])) if (x.sample) r.push(await put(c, id, null)); b.disabled = false; b.textContent = 'Clear sample data'; delete b.dataset.s; if (r.every(Boolean)) toast('Sample data cleared'); });
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
+// The X in a window does the same as its Close or Cancel. When End day is checking ideas first, it leaves End day, unless you came from the End day window.
+document.querySelectorAll('dialog').forEach(d => d.append(xBtn('Close', () => { if (d.id === 'sD' && !kept) toNote = false; d.close(); })));
+for (const x in POPS) $(x).append(xBtn('Close', () => { shut(x); $(POPS[x]).focus(); }));
 
 /* ---- start ---- */
 for (const [s, n] of Object.entries(SECS)) { $('secs').append(h('button.sec', { id: 's-' + s, c: s, onclick: () => toggle(s) }, icon(s), h('span', {}, h('b', {}, n), h('small'), h('u', {}, h('i'))))); for (const i of ['tS', 'bS']) $(i).append(new Option(n, s)); }
