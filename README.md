@@ -17,7 +17,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | Ask | Type a question in the Notebook. Claude answers only from the saved ideas and shows which ones it used. |
 | Related ideas | While sorting, Claude suggests links to earlier ideas. The Notebook shows them on both ideas. |
-| Email button | Shows how many unread emails came in the last 7 days. It clears once they are read. |
+| Email button | Shows how many unread emails came in the last 7 days in Gmail's Primary tab. Purchases, promotions and social emails don't count. It clears once they are read. |
 | End day | Checks new ideas first, then shows what is done and moves unfinished tasks to tomorrow. Can email a summary that lists the ideas filed. If it wasn't pressed, a nightly scheduled task in Claude does both. |
 | Background | Five pictures to choose from in Settings. The panel's tint follows the picture. |
 | Notebook | Sorted ideas, lists, instructions for Claude, and past days. |
