@@ -13,7 +13,7 @@ The panel runs inside Claude. You sign in to Claude on a laptop, phone or tablet
 | Today, week and month | Everything together, shown when all sections are closed. It opens on the week. |
 | Google Calendar | Shows events from the calendars you choose. New items can be saved to Google Calendar. |
 | Idea | Saves a thought. Type it, or tap the microphone and speak. |
-| Sort | Claude suggests where each idea goes. You check it, then file it. |
+| Sort | Claude suggests where each idea goes. You check it, then file it or discard it. |
 | Second Brain | Filed ideas go to one Google Sheet you choose, with area, type, topic and status. |
 | Ask | Type a question in the Notebook. Claude answers only from the saved ideas and shows which ones it used. |
 | Related ideas | While sorting, Claude suggests links to earlier ideas. The Notebook shows them on both ideas. |
